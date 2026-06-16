@@ -1,0 +1,15 @@
+{
+  "name": "recruitment.bd",
+  "short_name": "recruitmentBD",
+  "description": "Bangladesh job portal for government, bank, NGO, and private sector jobs",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#006A4E",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "categories": ["business", "lifestyle"]
+}

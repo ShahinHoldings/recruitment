@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --background: 210 17% 98%;
+    --foreground: 230 40% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 230 40% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 40% 14%;
+    --primary: 161 100% 21%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 210 17% 95%;
+    --secondary-foreground: 230 40% 14%;
+    --muted: 210 17% 95%;
+    --muted-foreground: 220 10% 46%;
+    --accent: 353 89% 56%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 161 100% 21%;
+    --radius: 0.625rem;
+    --brand-green: #006A4E;
+    --brand-red: #F42A41;
+  }
+
+  .dark {
+    --background: 230 40% 8%;
+    --foreground: 210 17% 96%;
+    --card: 230 40% 11%;
+    --card-foreground: 210 17% 96%;
+    --popover: 230 40% 11%;
+    --popover-foreground: 210 17% 96%;
+    --primary: 161 80% 35%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 230 35% 16%;
+    --secondary-foreground: 210 17% 96%;
+    --muted: 230 35% 16%;
+    --muted-foreground: 220 10% 60%;
+    --accent: 353 89% 60%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 230 30% 20%;
+    --input: 230 30% 20%;
+    --ring: 161 80% 35%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .font-bengali {
+    font-family: 'Hind Siliguri', sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-brand-green {
+    color: #006A4E;
+  }
+  .bg-brand-green {
+    background-color: #006A4E;
+  }
+  .text-brand-red {
+    color: #F42A41;
+  }
+  .bg-brand-red {
+    background-color: #F42A41;
+  }
+  .border-brand-green {
+    border-color: #006A4E;
+  }
+}
+
+/* Ticker animation */
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-ticker {
+  animation: ticker 30s linear infinite;
+}
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Fade in up */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Pulse green */
+@keyframes pulseGreen {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,106,78,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(0,106,78,0); }
+}
+.animate-pulse-green {
+  animation: pulseGreen 2s infinite;
+}
+
+/* CV Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: white !important;
+    margin: 0;
+    padding: 0;
+  }
+  @page {
+    margin: 0;
+    size: A4;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #006A4E;
+  border-radius: 3px;
+}
+
+/* Navbar animations */
+@keyframes slide-in-from-top {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+.slide-in-from-top-5 {
+  animation-name: slide-in-from-top;
+}
+
+/* Smooth hover effects */
+.nav-link-hover {
+  position: relative;
+}
+.nav-link-hover::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #006A4E, #00A86B);
+  transform: translateX(-50%);
+  transition: width 0.2s ease;
+  border-radius: 1px;
+}
+.nav-link-hover:hover::after {
+  width: 70%;
+}
