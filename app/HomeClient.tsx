@@ -7,7 +7,7 @@ import JobCard from '@/components/JobCard';
 import CategoryCard from '@/components/CategoryCard';
 import OrgLogo from '@/components/OrgLogo';
 import { useLanguage } from '@/lib/LanguageContext';
-import { Job, categories } from '@/lib/mockData';
+import { Job } from '@/lib/mockData';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -57,9 +57,10 @@ const whyUsItems = [
 interface Props {
   featuredJobs: Job[];
   latestJobs: Job[];
+  categories: { slug: string; name_en: string; name_bn: string; icon: string; color: string; count: number }[];
 }
 
-export default function HomeClient({ featuredJobs, latestJobs }: Props) {
+export default function HomeClient({ featuredJobs, latestJobs, categories }: Props) {
   const { lang, t } = useLanguage();
 
   return (

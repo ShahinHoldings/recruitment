@@ -23,14 +23,30 @@ export type DbJob = {
   description: string;
   education_req: string;
   experience_req: string;
-  age_limit: string;
-  gender: string;
-  how_to_apply: string;
+  age_limit: string | null;
+  gender: string | null;
+  how_to_apply: string | null;
   is_featured: boolean;
   logo_color: string;
   logo_initials: string;
   view_count: number;
   created_at: string;
+  updated_at: string;
+  posted_by: string | null;
+  status: string;
+  job_type: string | null;
+  workplace: string | null;
+  is_negotiable: boolean | null;
+  show_salary: boolean | null;
+  skills: string[] | null;
+  apply_method: 'internal' | 'external' | 'email' | null;
+  apply_url: string | null;
+  apply_email: string | null;
+  screening_questions: string[] | null;
+  responsibilities: string | null;
+  is_pinned: boolean | null;
+  company_id: string | null;
+  employer_company_id: string | null;
 };
 
 export type DbSavedJob = {

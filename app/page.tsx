@@ -1,4 +1,5 @@
-import { fetchFeaturedJobs, fetchLatestJobs, getJobStats } from '@/lib/db';
+import { fetchFeaturedJobs, fetchLatestJobs, getJobStats, fetchCategoryCounts } from '@/lib/db';
+import { categories } from '@/lib/mockData';
 import HomeClient from './HomeClient';
 
 const siteUrl = 'https://recruitment.bd';
@@ -17,10 +18,13 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const [featuredJobs, latestJobs] = await Promise.all([
+  const [featuredJobs, latestJobs, categoryCounts] = await Promise.all([
     fetchFeaturedJobs(6),
     fetchLatestJobs(12),
+    fetchCategoryCounts(),
   ]);
+
+  const liveCategories = categories.map(c => ({ ...c, count: categoryCounts[c.slug] ?? 0 }));
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -48,7 +52,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgData) }} />
-      <HomeClient featuredJobs={featuredJobs} latestJobs={latestJobs} />
+      <HomeClient featuredJobs={featuredJobs} latestJobs={latestJobs} categories={liveCategories} />
     </>
   );
 }

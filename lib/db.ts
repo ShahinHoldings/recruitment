@@ -21,13 +21,17 @@ function dbJobToJob(db: DbJob): Job {
     requirements: {
       education: db.education_req,
       experience: db.experience_req,
-      age_limit: db.age_limit,
-      gender: db.gender,
+      age_limit: db.age_limit ?? '',
+      gender: db.gender ?? undefined,
     },
-    how_to_apply: db.how_to_apply,
+    how_to_apply: db.how_to_apply ?? '',
     is_featured: db.is_featured,
     logo_color: db.logo_color,
     logo_initials: db.logo_initials,
+    apply_method: db.apply_method ?? 'internal',
+    apply_url: db.apply_url ?? undefined,
+    apply_email: db.apply_email ?? undefined,
+    screening_questions: db.screening_questions ?? undefined,
   };
 }
 
@@ -35,6 +39,8 @@ export async function fetchAllJobs(): Promise<Job[]> {
   const { data, error } = await supabase
     .from('jobs')
     .select('*')
+    .eq('status', 'published')
+    .order('is_pinned', { ascending: false })
     .order('posted_date', { ascending: false });
   if (error || !data) return [];
   return data.map(dbJobToJob);
@@ -44,6 +50,7 @@ export async function fetchFeaturedJobs(limit = 6): Promise<Job[]> {
   const { data, error } = await supabase
     .from('jobs')
     .select('*')
+    .eq('status', 'published')
     .eq('is_featured', true)
     .order('posted_date', { ascending: false })
     .limit(limit);
@@ -55,6 +62,7 @@ export async function fetchLatestJobs(limit = 12): Promise<Job[]> {
   const { data, error } = await supabase
     .from('jobs')
     .select('*')
+    .eq('status', 'published')
     .order('posted_date', { ascending: false })
     .limit(limit);
   if (error || !data) return [];
@@ -66,9 +74,9 @@ export async function fetchJobBySlug(slug: string): Promise<Job | null> {
     .from('jobs')
     .select('*')
     .eq('slug', slug)
+    .eq('status', 'published')
     .single();
   if (error || !data) return null;
-  // Increment view count (fire-and-forget)
   supabase.from('jobs').update({ view_count: (data.view_count || 0) + 1 }).eq('slug', slug);
   return dbJobToJob(data);
 }
@@ -78,6 +86,8 @@ export async function fetchJobsByCategory(category: string): Promise<Job[]> {
     .from('jobs')
     .select('*')
     .eq('category', category)
+    .eq('status', 'published')
+    .order('is_pinned', { ascending: false })
     .order('posted_date', { ascending: false });
   if (error || !data) return [];
   return data.map(dbJobToJob);
@@ -88,6 +98,7 @@ export async function fetchRelatedJobs(category: string, excludeId: string, limi
     .from('jobs')
     .select('*')
     .eq('category', category)
+    .eq('status', 'published')
     .neq('id', excludeId)
     .order('posted_date', { ascending: false })
     .limit(limit);
@@ -98,7 +109,8 @@ export async function fetchRelatedJobs(category: string, excludeId: string, limi
 export async function fetchAllSlugs(): Promise<string[]> {
   const { data, error } = await supabase
     .from('jobs')
-    .select('slug');
+    .select('slug')
+    .eq('status', 'published');
   if (error || !data) return [];
   return data.map(d => d.slug);
 }
@@ -109,6 +121,7 @@ export async function searchJobs(query: string): Promise<Job[]> {
   const { data, error } = await supabase
     .from('jobs')
     .select('*')
+    .eq('status', 'published')
     .or(
       `title_en.ilike.%${q}%,title_bn.ilike.%${q}%,org_name.ilike.%${q}%,org_name_bn.ilike.%${q}%,description.ilike.%${q}%`
     )
@@ -117,12 +130,26 @@ export async function searchJobs(query: string): Promise<Job[]> {
   return data.map(dbJobToJob);
 }
 
+export async function fetchCategoryCounts(): Promise<Record<string, number>> {
+  const { data, error } = await supabase
+    .from('jobs')
+    .select('category')
+    .eq('status', 'published');
+  if (error || !data) return {};
+  const counts: Record<string, number> = {};
+  for (const row of data) {
+    counts[row.category] = (counts[row.category] || 0) + 1;
+  }
+  return counts;
+}
+
 export async function getJobStats() {
   const { count } = await supabase
     .from('jobs')
-    .select('*', { count: 'exact', head: true });
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'published');
   return {
-    total_jobs: count || 20,
+    total_jobs: count || 0,
     users: 500000,
     companies: 1200,
     districts: 64,
