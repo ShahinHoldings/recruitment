@@ -37,6 +37,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [auth, setAuth] = useState<AuthState | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const { lang, toggleLang, t } = useLanguage();
@@ -60,6 +61,7 @@ export default function Navbar() {
       const initials = email.slice(0, 2).toUpperCase();
       setAuth({ email, initials, isAdmin: !!adminRes.data });
       setUnreadCount(notifRes.count || 0);
+      setAuthReady(true);
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -69,6 +71,7 @@ export default function Navbar() {
       } else {
         setAuth(null);
         setUnreadCount(0);
+        setAuthReady(true);
       }
     });
 
@@ -102,11 +105,13 @@ export default function Navbar() {
           </span>
         </div>
         <div className="flex items-center gap-4">
-          {!auth && (
+          {!authReady ? (
+            <div className="w-20 h-4 bg-white/20 rounded animate-pulse" />
+          ) : !auth ? (
             <Link href="/register" prefetch={true} className="hover:underline font-medium">
               {t('Register Free', 'বিনামূল্যে নিবন্ধন')}
             </Link>
-          )}
+          ) : null}
           <Link href="/post-job" className="hidden sm:inline-flex items-center gap-1 hover:underline font-medium">
             <Briefcase className="w-3 h-3" />
             {t('Post a Job', 'চাকরি পোস্ট করুন')}
@@ -182,7 +187,7 @@ export default function Navbar() {
             </button>
 
             {/* Notification bell */}
-            {auth && (
+            {authReady && auth && (
               <Link href="/notifications" className="relative p-2 rounded-lg text-gray-500 hover:text-[#006A4E] hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" aria-label={t('Notifications', 'বিজ্ঞপ্তি')}>
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
@@ -193,7 +198,9 @@ export default function Navbar() {
               </Link>
             )}
 
-            {auth ? (
+            {!authReady ? (
+              <div className="w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse" />
+            ) : auth ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center gap-2 focus:outline-none group">
