@@ -28,7 +28,17 @@ async function getRelated(category: string, currentId: string) {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const post = await getPost(params.slug);
   if (!post) return { title: 'Post Not Found' };
-  return { title: post.title, description: post.excerpt };
+  return {
+    title: post.meta_title || post.title,
+    description: post.meta_description || post.excerpt,
+    keywords: post.meta_keywords || undefined,
+    alternates: post.canonical_url ? { canonical: post.canonical_url } : undefined,
+    openGraph: {
+      title: post.meta_title || post.title,
+      description: post.meta_description || post.excerpt,
+      images: post.cover_image ? [{ url: post.cover_image }] : undefined,
+    },
+  };
 }
 
 export async function generateStaticParams() {
@@ -90,9 +100,10 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
               </div>
             )}
 
-            <div className="mt-6 text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-sm sm:text-base">
-              {post.content}
-            </div>
+            <div
+              className="mt-6 text-gray-700 dark:text-gray-300 leading-relaxed text-sm sm:text-base prose prose-sm max-w-none dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-[#006A4E] prose-blockquote:border-[#006A4E] prose-img:rounded-xl"
+              dangerouslySetInnerHTML={{ __html: post.content || '' }}
+            />
 
             {tags.length > 0 && (
               <div className="mt-8 flex flex-wrap gap-2">
