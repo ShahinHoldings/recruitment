@@ -49,21 +49,21 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadAuth = async (userId: string, email: string) => {
       const [adminRes, notifRes] = await Promise.all([
         supabase.from('admin_users').select('role').eq('user_id', userId).maybeSingle(),
         supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_read', false),
       ]);
+      if (cancelled) return;
       const initials = email.slice(0, 2).toUpperCase();
       setAuth({ email, initials, isAdmin: !!adminRes.data });
       setUnreadCount(notifRes.count || 0);
     };
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) loadAuth(session.user.id, session.user.email || '');
-    });
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (cancelled) return;
       if (session?.user) {
         loadAuth(session.user.id, session.user.email || '');
       } else {
@@ -72,7 +72,10 @@ export default function Navbar() {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleSignOut = async () => {

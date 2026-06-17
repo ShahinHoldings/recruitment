@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 type Language = 'en' | 'bn';
 
@@ -17,12 +17,11 @@ const LanguageContext = createContext<LanguageContextType>({
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Language>('en');
-
-  useEffect(() => {
+  const [lang, setLang] = useState<Language>(() => {
+    if (typeof window === 'undefined') return 'en';
     const stored = localStorage.getItem('lang');
-    if (stored === 'bn' || stored === 'en') setLang(stored);
-  }, []);
+    return (stored === 'bn' || stored === 'en') ? stored : 'en';
+  });
 
   const toggleLang = () => setLang(prev => {
     const next = prev === 'en' ? 'bn' : 'en';
