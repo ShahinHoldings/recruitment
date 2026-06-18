@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, Search, Edit, Trash2, Eye, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { Plus, Search, CreditCard as Edit, Trash2, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface BlogPost {
   id: string;
