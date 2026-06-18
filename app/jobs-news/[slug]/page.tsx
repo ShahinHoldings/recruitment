@@ -88,8 +88,41 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
   const sidebarPosts = related.length > 0 ? related : recentPosts;
   const sidebarTitle = related.length > 0 ? 'Related Posts' : 'Recent Posts';
 
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.excerpt || '',
+    image: post.cover_image ? [post.cover_image] : [],
+    datePublished: publishedAt,
+    dateModified: post.updated_at || publishedAt,
+    author: { '@type': 'Person', name: post.author_name || 'recruitment.bd Editorial' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'recruitment.bd',
+      logo: { '@type': 'ImageObject', url: 'https://recruitment.bd/logo.png' },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://recruitment.bd/jobs-news/${post.slug}` },
+    keywords: Array.isArray(post.tags) ? post.tags.join(', ') : '',
+    articleSection: post.category || 'Career',
+    inLanguage: 'en-BD',
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://recruitment.bd' },
+      { '@type': 'ListItem', position: 2, name: 'Jobs News', item: 'https://recruitment.bd/jobs-news' },
+      { '@type': 'ListItem', position: 3, name: post.title, item: `https://recruitment.bd/jobs-news/${post.slug}` },
+    ],
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
+      {/* Article + Breadcrumb JSON-LD */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <Navbar />
 
       {/* Breadcrumb */}

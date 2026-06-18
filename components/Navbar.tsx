@@ -23,6 +23,7 @@ const navLinks = [
   { href: '/category/govt-jobs', label_en: 'Govt Jobs', label_bn: 'সরকারি চাকরি' },
   { href: '/category/bank-jobs', label_en: 'Bank Jobs', label_bn: 'ব্যাংক চাকরি' },
   { href: '/category/ngo-jobs', label_en: 'NGO Jobs', label_bn: 'এনজিও চাকরি' },
+  { href: '/jobs-news', label_en: 'Job News', label_bn: 'চাকরির সংবাদ' },
   { href: '/about', label_en: 'About', label_bn: 'আমাদের সম্পর্কে' },
   { href: '/contact', label_en: 'Contact', label_bn: 'যোগাযোগ' },
 ];

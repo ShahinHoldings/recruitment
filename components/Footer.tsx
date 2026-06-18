@@ -47,6 +47,7 @@ export default function Footer() {
                 { href: '/jobs', en: 'All Jobs', bn: 'সকল চাকরি' },
                 { href: '/category/govt-jobs', en: 'Govt Jobs', bn: 'সরকারি চাকরি' },
                 { href: '/category/bank-jobs', en: 'Bank Jobs', bn: 'ব্যাংক চাকরি' },
+                { href: '/jobs-news', en: 'Job News', bn: 'চাকরির সংবাদ' },
                 { href: '/post-job', en: 'Post a Job', bn: 'চাকরি পোস্ট করুন' },
                 { href: '/about', en: 'About Us', bn: 'আমাদের সম্পর্কে' },
                 { href: '/contact', en: 'Contact Us', bn: 'যোগাযোগ' },

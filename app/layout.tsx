@@ -18,12 +18,13 @@ export const metadata: Metadata = {
   keywords: [
     'Bangladesh jobs', 'সরকারি চাকরি', 'govt jobs Bangladesh', 'bank jobs Bangladesh',
     'ব্যাংক চাকরি', 'NGO jobs Bangladesh', 'BPSC job circular', 'Bangladesh Bank recruitment',
-    'Ministry of Bangladesh jobs', 'বেসরকারি চাকরি', 'private jobs BD', 'job circular 2024',
+    'Ministry of Bangladesh jobs', 'বেসরকারি চাকরি', 'private jobs BD', 'job circular 2025',
     'চাকরির খবর', 'job vacancy Bangladesh', 'career Bangladesh', 'recruitment BD',
     'বিসিএস চাকরি', 'sonali bank job', 'primary teacher job', 'doctor job Bangladesh',
     'IT jobs Bangladesh', 'engineering jobs BD', 'Dhaka jobs', 'Chittagong jobs',
     'Rajshahi job circular', 'Sylhet jobs', 'Khulna jobs', 'remote jobs Bangladesh',
     'freshers jobs BD', 'experienced jobs', 'part time jobs', 'full time jobs',
+    'চাকরির বিজ্ঞপ্তি ২০২৫', 'BCS preparation', 'বিসিএস পরীক্ষা',
   ].join(', '),
   authors: [{ name: 'recruitment.bd', url: siteUrl }],
   creator: 'recruitment.bd',
@@ -35,12 +36,12 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'recruitment.bd – Latest Job Circulars in Bangladesh',
-    description: 'Find government, bank, NGO, and private sector jobs in Bangladesh. Updated daily with new job circulars. বাংলাদেশের সেরা চাকরি পোর্টাল।',
+    description: 'Find government, bank, NGO, and private sector jobs in Bangladesh. Updated daily. বাংলাদেশের সেরা চাকরি পোর্টাল।',
     url: siteUrl,
     siteName: 'recruitment.bd',
     locale: 'en_BD',
     type: 'website',
-    images: [{ url: `${siteUrl}/og-image.png`, width: 1200, height: 630, alt: 'recruitment.bd - Job Portal' }],
+    images: [{ url: `${siteUrl}/og-image.png`, width: 1200, height: 630, alt: 'recruitment.bd - Job Portal Bangladesh' }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -48,13 +49,57 @@ export const metadata: Metadata = {
     description: 'Find the best jobs in Bangladesh. Government, Bank, NGO, Private sector.',
     images: [`${siteUrl}/og-image.png`],
     creator: '@recruitmentbd',
+    site: '@recruitmentbd',
   },
   alternates: {
     canonical: siteUrl,
     languages: { 'en-BD': siteUrl, 'bn-BD': `${siteUrl}?lang=bn` },
   },
-  verification: { google: 'google-site-verification-code' },
+  verification: {
+    google: 'google-site-verification-code',
+    yandex: 'yandex-verification-code',
+  },
   category: 'Jobs, Career, Recruitment, Employment',
+};
+
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'recruitment.bd',
+  url: siteUrl,
+  logo: `${siteUrl}/logo.png`,
+  sameAs: [
+    'https://www.facebook.com/recruitmentbd',
+    'https://twitter.com/recruitmentbd',
+    'https://www.linkedin.com/company/recruitmentbd',
+    'https://www.youtube.com/@recruitmentbd',
+  ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: '+880-1400-001007',
+    contactType: 'customer service',
+    areaServed: 'BD',
+    availableLanguage: ['English', 'Bengali'],
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'BD',
+    addressLocality: 'Dhaka',
+  },
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'recruitment.bd',
+  url: siteUrl,
+  description: 'Bangladesh\'s #1 job portal for government, bank, NGO, and private sector jobs.',
+  inLanguage: ['en', 'bn'],
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: { '@type': 'EntryPoint', urlTemplate: `${siteUrl}/search?q={search_term_string}` },
+    'query-input': 'required name=search_term_string',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -68,6 +113,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       </head>
       <body className="min-h-screen bg-background font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
