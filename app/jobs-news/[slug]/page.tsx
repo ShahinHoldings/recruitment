@@ -163,7 +163,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
                 {/* Body */}
                 <div
-                  className="mt-6 text-gray-700 dark:text-gray-300 leading-relaxed text-sm sm:text-base prose prose-sm max-w-none dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-[#006A4E] prose-blockquote:border-[#006A4E] prose-img:rounded-xl prose-pre:bg-gray-900 prose-code:text-[#006A4E]"
+                  className="mt-6 post-body"
                   dangerouslySetInnerHTML={{ __html: post.content || '' }}
                 />
 

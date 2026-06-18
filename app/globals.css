@@ -137,7 +137,207 @@
   display: none;
 }
 
-/* Custom scrollbar */
+/* ===== Blog / Post Body Typography ===== */
+
+/* Bengali font detection — apply Hind Siliguri for Bengali script ranges */
+.post-body {
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: #374151;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.dark .post-body {
+  color: #d1d5db;
+}
+
+/* Headings */
+.post-body h1,
+.post-body h2,
+.post-body h3,
+.post-body h4,
+.post-body h5,
+.post-body h6 {
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.3;
+  margin-top: 2em;
+  margin-bottom: 0.6em;
+}
+.dark .post-body h1,
+.dark .post-body h2,
+.dark .post-body h3,
+.dark .post-body h4,
+.dark .post-body h5,
+.dark .post-body h6 {
+  color: #f9fafb;
+}
+.post-body h1 { font-size: 1.75rem; border-bottom: 2px solid #006A4E; padding-bottom: 0.4em; }
+.post-body h2 { font-size: 1.4rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.35em; }
+.post-body h3 { font-size: 1.2rem; }
+.post-body h4 { font-size: 1.05rem; }
+.dark .post-body h2 { border-bottom-color: #374151; }
+
+/* Paragraphs */
+.post-body p {
+  margin-top: 0;
+  margin-bottom: 1.25em;
+  line-height: 1.9;
+}
+
+/* Links */
+.post-body a {
+  color: #006A4E;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-all;
+  transition: color 0.15s;
+}
+.post-body a:hover { color: #004D38; }
+
+/* Strong / Bold */
+.post-body strong, .post-body b {
+  font-weight: 700;
+  color: #111827;
+}
+.dark .post-body strong, .dark .post-body b { color: #f3f4f6; }
+
+/* Lists */
+.post-body ul,
+.post-body ol {
+  padding-left: 1.6em;
+  margin-bottom: 1.25em;
+}
+.post-body ul { list-style-type: disc; }
+.post-body ol { list-style-type: decimal; }
+.post-body li {
+  margin-bottom: 0.4em;
+  line-height: 1.8;
+}
+.post-body li > ul,
+.post-body li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+/* Blockquote */
+.post-body blockquote {
+  border-left: 4px solid #006A4E;
+  padding: 0.75em 1.25em;
+  margin: 1.5em 0;
+  background: rgba(0,106,78,0.04);
+  border-radius: 0 0.5rem 0.5rem 0;
+  font-style: italic;
+  color: #4b5563;
+}
+.dark .post-body blockquote { background: rgba(0,106,78,0.08); color: #9ca3af; }
+
+/* Code */
+.post-body code {
+  font-family: 'Courier New', Courier, monospace;
+  background: #f3f4f6;
+  color: #006A4E;
+  padding: 0.15em 0.4em;
+  border-radius: 0.25rem;
+  font-size: 0.88em;
+}
+.dark .post-body code { background: #1f2937; color: #34d399; }
+.post-body pre {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 1.25em 1.5em;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  margin: 1.5em 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.post-body pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Images */
+.post-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 1.5em auto;
+  display: block;
+}
+
+/* Horizontal rule */
+.post-body hr {
+  border: none;
+  border-top: 2px solid #e5e7eb;
+  margin: 2em 0;
+}
+.dark .post-body hr { border-top-color: #374151; }
+
+/* Tables — scrollable on narrow screens */
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 1.5em 0;
+}
+.post-body .table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin: 1.5em 0;
+}
+.dark .post-body .table-wrapper { border-color: #374151; }
+.post-body .table-wrapper table { margin: 0; }
+
+.post-body table th {
+  background: #006A4E;
+  color: #fff;
+  font-weight: 600;
+  padding: 0.65em 1em;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+.post-body table td {
+  padding: 0.6em 1em;
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
+  vertical-align: top;
+  line-height: 1.6;
+}
+.dark .post-body table td { color: #d1d5db; border-bottom-color: #374151; }
+.post-body table tr:last-child td { border-bottom: none; }
+.post-body table tr:nth-child(even) td { background: #f9fafb; }
+.dark .post-body table tr:nth-child(even) td { background: #1f2937; }
+.post-body table tr:hover td { background: #f0fdf4; }
+.dark .post-body table tr:hover td { background: rgba(0,106,78,0.08); }
+
+/* Inline table (not wrapped) — still scrollable */
+.post-body > table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* First paragraph after heading: no top margin */
+.post-body h1 + p,
+.post-body h2 + p,
+.post-body h3 + p,
+.post-body h4 + p {
+  margin-top: 0.5em;
+}
+
+/* Spacing corrections */
+.post-body > *:first-child { margin-top: 0; }
+.post-body > *:last-child { margin-bottom: 0; }
+
 ::-webkit-scrollbar {
   width: 6px;
 }
