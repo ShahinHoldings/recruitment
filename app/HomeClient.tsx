@@ -117,7 +117,7 @@ export default function HomeClient({ featuredJobs, latestJobs, categories, lates
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 text-sm mb-6 animate-fade-in-up">
               <Star className="w-4 h-4 text-yellow-400" />
               <span className={lang === 'bn' ? 'font-bengali' : ''}>
-                {t("Bangladesh's #1 Job Portal", 'বাংলাদেশের #১ চাকরির পোর্টাল')}
+                {t("Bangladesh's premier job recruitment portal", 'বাংলাদেশের শীর্ষস্থানীয় চাকরি নিয়োগ পোর্টাল')}
               </span>
             </div>
 

@@ -109,10 +109,12 @@ export default function Footer() {
         <div className="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className={`text-sm text-gray-500 ${lang === 'bn' ? 'font-bengali' : ''}`}>
             {t(`© ${new Date().getFullYear()} recruitment.bd — All rights reserved.`, `© ${new Date().getFullYear()} recruitment.bd — সকল অধিকার সংরক্ষিত।`)}
+            <span className="ml-2 px-2 py-0.5 bg-yellow-500/20 text-yellow-400 text-xs rounded-full font-semibold">BETA</span>
           </p>
           <div className="flex gap-4 text-xs text-gray-500">
             <Link href="/privacy" className="hover:text-white transition-colors">{t('Privacy Policy', 'গোপনীয়তা নীতি')}</Link>
             <Link href="/terms" className="hover:text-white transition-colors">{t('Terms of Service', 'সেবার শর্তাবলী')}</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors">{t('Disclaimer', 'দাবিত্বাগুচ্ছ')}</Link>
           </div>
         </div>
       </div>

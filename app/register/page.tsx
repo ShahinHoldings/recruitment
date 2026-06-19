@@ -12,10 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { districts } from '@/lib/mockData';
-import {
-  CheckCircle, User, MapPin, FileText, ChevronRight, ChevronLeft,
-  Upload, AlertCircle, Loader2, Briefcase, Building2,
-} from 'lucide-react';
+import { CircleCheck as CheckCircle, User, MapPin, FileText, ChevronRight, ChevronLeft, Upload, CircleAlert as AlertCircle, Loader as Loader2, Briefcase, Building2, ExternalLink } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 
 type AccountType = 'jobseeker' | 'employer';
 
@@ -36,6 +34,8 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [error, setError] = useState('');
+  const [agreedPrivacy, setAgreedPrivacy] = useState(false);
+  const [agreedTerms, setAgreedTerms] = useState(false);
 
   const handleGoogleSignUp = async (type: AccountType) => {
     setOauthLoading(true);
@@ -350,11 +350,53 @@ export default function RegisterPage() {
                         <div key={k as string} className="flex justify-between"><span className="text-gray-500">{k}</span><span className="font-medium text-gray-800 dark:text-gray-200">{v}</span></div>
                       ))}
                     </div>
-                    <Button onClick={handleCreateAccount} disabled={loading}
-                      className={`w-full text-white border-0 gap-2 h-11 rounded-xl font-semibold shadow-lg ${accountType === 'employer' ? 'bg-[#F42A41] hover:bg-[#D42A39] shadow-[#F42A41]/20' : 'bg-[#006A4E] hover:bg-[#005040] shadow-[#006A4E]/20'}`}>
+
+                    {/* Agreement Checkboxes */}
+                    <div className="space-y-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                      <div className="flex items-start gap-3">
+                        <Checkbox
+                          id="privacy-agree"
+                          checked={agreedPrivacy}
+                          onCheckedChange={(checked) => setAgreedPrivacy(checked === true)}
+                          className="data-[state=checked]:bg-[#006A4E] data-[state=checked]:border-[#006A4E]"
+                        />
+                        <label htmlFor="privacy-agree" className={`text-sm text-gray-700 dark:text-gray-300 leading-relaxed cursor-pointer ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                          {t('I have read and agree to the', 'আমি পড়েছি এবং সম্মত আছি')}{' '}
+                          <Link href="/privacy" target="_blank" className="text-[#006A4E] font-semibold hover:underline inline-flex items-center gap-0.5">
+                            {t('Privacy Policy', 'গোপনীয়তা নীতিতে')} <ExternalLink className="w-3 h-3" />
+                          </Link>
+                          {t('. I understand my profile information will be shared with employers when I apply for jobs.', '। আমি বুঝতে পারছি যে চাকরির জন্য আবেদন করলে আমার প্রোফাইল তথ্য নিয়োগকর্তাদের সাথে শেয়ার করা হবে।')}
+                        </label>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <Checkbox
+                          id="terms-agree"
+                          checked={agreedTerms}
+                          onCheckedChange={(checked) => setAgreedTerms(checked === true)}
+                          className="data-[state=checked]:bg-[#006A4E] data-[state=checked]:border-[#006A4E]"
+                        />
+                        <label htmlFor="terms-agree" className={`text-sm text-gray-700 dark:text-gray-300 leading-relaxed cursor-pointer ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                          {t('I have read and agree to the', 'আমি পড়েছি এবং সম্মত আছি')}{' '}
+                          <Link href="/terms" target="_blank" className="text-[#006A4E] font-semibold hover:underline inline-flex items-center gap-0.5">
+                            {t('Terms of Service', 'সেবার শর্তাবলীতে')} <ExternalLink className="w-3 h-3" />
+                          </Link>
+                          {t('. I agree to receive job notifications via email and SMS.', '। আমি ইমেইল এবং এসএমএসের মাধ্যমে চাকরির নোটিফিকেশন পেতে সম্মত।')}
+                        </label>
+                      </div>
+                    </div>
+
+                    <Button
+                      onClick={handleCreateAccount}
+                      disabled={loading || !agreedPrivacy || !agreedTerms}
+                      className={`w-full text-white border-0 gap-2 h-11 rounded-xl font-semibold shadow-lg ${accountType === 'employer' ? 'bg-[#F42A41] hover:bg-[#D42A39] shadow-[#F42A41]/20' : 'bg-[#006A4E] hover:bg-[#005040] shadow-[#006A4E]/20'} disabled:opacity-50 disabled:cursor-not-allowed`}>
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                       {t('Create My Account', 'অ্যাকাউন্ট তৈরি করুন')}
                     </Button>
+                    {(!agreedPrivacy || !agreedTerms) && (
+                      <p className={`text-xs text-amber-600 dark:text-amber-400 text-center ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                        {t('Please agree to the Privacy Policy and Terms of Service to continue.', 'চালিয়ে যেতে গোপনীয়তা নীতি এবং সেবার শর্তাবলীতে সম্মত হন।')}
+                      </p>
+                    )}
                   </div>
                 )}
 
