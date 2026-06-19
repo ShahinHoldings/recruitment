@@ -1,4 +1,4 @@
-import { fetchFeaturedJobs, fetchLatestJobs, getJobStats, fetchCategoryCounts } from '@/lib/db';
+import { fetchFeaturedJobs, fetchLatestJobs, getJobStats, fetchCategoryCounts, fetchLatestBlogPosts } from '@/lib/db';
 import { categories } from '@/lib/mockData';
 import HomeClient from './HomeClient';
 
@@ -18,10 +18,11 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const [featuredJobs, latestJobs, categoryCounts] = await Promise.all([
+  const [featuredJobs, latestJobs, categoryCounts, latestBlogPosts] = await Promise.all([
     fetchFeaturedJobs(6),
     fetchLatestJobs(12),
     fetchCategoryCounts(),
+    fetchLatestBlogPosts(6),
   ]);
 
   const liveCategories = categories.map(c => ({ ...c, count: categoryCounts[c.slug] ?? 0 }));
@@ -52,7 +53,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgData) }} />
-      <HomeClient featuredJobs={featuredJobs} latestJobs={latestJobs} categories={liveCategories} />
+      <HomeClient featuredJobs={featuredJobs} latestJobs={latestJobs} categories={liveCategories} latestBlogPosts={latestBlogPosts} />
     </>
   );
 }

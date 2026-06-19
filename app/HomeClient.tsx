@@ -8,13 +8,10 @@ import CategoryCard from '@/components/CategoryCard';
 import OrgLogo from '@/components/OrgLogo';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Job } from '@/lib/mockData';
+import { BlogPost } from '@/lib/db';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  ArrowRight, Bell, Users, Building2, MapPin,
-  Briefcase, Star, CheckCircle, TrendingUp, Award,
-  Zap, ChevronRight, Clock,
-} from 'lucide-react';
+import { ArrowRight, Bell, Users, Building2, MapPin, Briefcase, Star, CircleCheck as CheckCircle, TrendingUp, Award, Zap, ChevronRight, Clock, Newspaper, Eye, Calendar } from 'lucide-react';
 
 const tickerItems = [
   'BPSC 46th BCS Circular 2026',
@@ -58,9 +55,28 @@ interface Props {
   featuredJobs: Job[];
   latestJobs: Job[];
   categories: { slug: string; name_en: string; name_bn: string; icon: string; color: string; count: number }[];
+  latestBlogPosts: BlogPost[];
 }
 
-export default function HomeClient({ featuredJobs, latestJobs, categories }: Props) {
+const CATEGORY_COLORS: Record<string, string> = {
+  'job circular': 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  'circular': 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  'exam notice': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  'notice': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  'admit card': 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
+  'result': 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+  'career tips': 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400',
+  'tips': 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400',
+  'news': 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400',
+  'education': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+};
+
+function categoryColor(cat?: string): string {
+  if (!cat) return 'bg-[#006A4E]/10 text-[#006A4E]';
+  return CATEGORY_COLORS[cat.toLowerCase()] || 'bg-[#006A4E]/10 text-[#006A4E]';
+}
+
+export default function HomeClient({ featuredJobs, latestJobs, categories, latestBlogPosts }: Props) {
   const { lang, t } = useLanguage();
 
   return (
@@ -304,6 +320,85 @@ export default function HomeClient({ featuredJobs, latestJobs, categories }: Pro
             </Link>
           </div>
         </section>
+
+        {/* Latest Govt. Job Circulars (Blog Posts) */}
+        {latestBlogPosts.length > 0 && (
+          <section>
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-8 h-1 bg-[#F42A41] rounded-full" />
+                  <span className={`text-xs font-semibold text-[#F42A41] uppercase tracking-wider ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                    {t('Latest News', 'সর্বশেষ খবর')}
+                  </span>
+                </div>
+                <h2 className={`text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                  {t('Latest Govt. Job Circulars', 'সর্বশেষ সরকারি চাকরির বিজ্ঞপ্তি')}
+                </h2>
+                <p className={`text-gray-500 text-sm mt-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                  {t('Government job news & updates', 'সরকারি চাকরির খবর ও আপডেট')}
+                </p>
+              </div>
+              <Link href="/jobs-news" className="hidden sm:block">
+                <Button variant="ghost" size="sm" className="text-[#006A4E] hover:bg-green-50 gap-1">
+                  {t('View All News', 'সব খবর দেখুন')} <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {latestBlogPosts.map((post) => (
+                <Link key={post.id} href={`/jobs-news/${post.slug}`} className="group bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden hover:border-[#006A4E]/30 hover:shadow-lg transition-all">
+                  {post.cover_image ? (
+                    <div className="aspect-[16/9] overflow-hidden relative">
+                      <img src={post.cover_image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      {post.category && (
+                        <span className={`absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full ${categoryColor(post.category)}`}>
+                          {post.category}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="aspect-[16/9] bg-gradient-to-br from-[#006A4E]/10 to-[#006A4E]/5 flex items-center justify-center relative">
+                      <Newspaper className="w-12 h-12 text-[#006A4E]/30" />
+                      {post.category && (
+                        <span className={`absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full ${categoryColor(post.category)}`}>
+                          {post.category}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div className="p-4 sm:p-5">
+                    <h3 className={`font-bold text-gray-900 dark:text-white text-sm sm:text-base line-clamp-2 leading-snug group-hover:text-[#006A4E] transition-colors ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                      {lang === 'bn' && post.title_bn ? post.title_bn : post.title}
+                    </h3>
+                    {post.excerpt && (
+                      <p className={`text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-2 line-clamp-2 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                        {post.excerpt}
+                      </p>
+                    )}
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+                      <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {new Date(post.published_at || post.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                        <Eye className="w-3.5 h-3.5" />
+                        {(post.view_count || 0).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <div className="text-center mt-8 sm:hidden">
+              <Link href="/jobs-news">
+                <Button variant="outline" size="sm" className="text-[#006A4E] border-[#006A4E]/30 gap-1">
+                  {t('View All News', 'সব খবর দেখুন')} <ChevronRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+          </section>
+        )}
 
         {/* Employer logos */}
         <section className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 sm:p-8">

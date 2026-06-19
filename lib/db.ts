@@ -155,3 +155,27 @@ export async function getJobStats() {
     districts: 64,
   };
 }
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  title_bn?: string;
+  excerpt?: string;
+  cover_image?: string;
+  category?: string;
+  view_count: number;
+  published_at?: string;
+  created_at: string;
+}
+
+export async function fetchLatestBlogPosts(limit = 6): Promise<BlogPost[]> {
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('id, slug, title, title_bn, excerpt, cover_image, category, view_count, published_at, created_at')
+    .eq('status', 'published')
+    .order('published_at', { ascending: false })
+    .limit(limit);
+  if (error || !data) return [];
+  return data;
+}

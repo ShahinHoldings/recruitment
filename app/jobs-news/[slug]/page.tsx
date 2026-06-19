@@ -101,8 +101,8 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     getRecentPosts(post.id),
   ]);
 
-  // Increment view count (fire-and-forget)
-  supabase.from('blog_posts').update({ view_count: (post.view_count || 0) + 1 }).eq('id', post.id);
+  // Increment view count via RPC function (fire-and-forget)
+  supabase.rpc('increment_blog_view_count', { post_id: post.id });
 
   const tags: string[] = Array.isArray(post.tags) ? post.tags : [];
   const publishedAt = post.published_at || post.created_at;
