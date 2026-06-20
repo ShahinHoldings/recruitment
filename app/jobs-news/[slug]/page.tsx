@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import {
   Newspaper, Clock, User, Eye, ChevronRight, Tag,
   ArrowRight, Bell, TrendingUp, BookOpen,
-  Calendar, Share2, ArrowLeft, Bookmark,
+  Calendar, Share2, ArrowLeft, Bookmark, FileText, Globe, ExternalLink, Download,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
@@ -236,6 +236,79 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                   </div>
                 )}
 
+                {/* Action Buttons: Apply Online, Official Website, Download PDF */}
+                {(post.apply_online_url || post.official_website || post.circular_pdf) && (
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {post.apply_online_url && (
+                      <a
+                        href={post.apply_online_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#006A4E] text-white text-sm font-bold hover:bg-[#005040] transition-colors shadow-lg shadow-[#006A4E]/20 hover:shadow-[#006A4E]/30"
+                      >
+                        <ExternalLink className="w-4 h-4" /> Apply Online
+                      </a>
+                    )}
+                    {post.official_website && (
+                      <a
+                        href={post.official_website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20"
+                      >
+                        <Globe className="w-4 h-4" /> Official Website
+                      </a>
+                    )}
+                    {post.circular_pdf && (
+                      <a
+                        href={post.circular_pdf}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition-colors shadow-lg shadow-red-600/20"
+                      >
+                        <Download className="w-4 h-4" /> Download PDF
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {/* Official Circular PDF Viewer */}
+                {post.circular_pdf && (
+                  <div className="mt-6">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-7 h-7 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 text-red-600" />
+                      </div>
+                      <h3 className="font-bold text-gray-900 dark:text-white text-base">Official Circular</h3>
+                      <span className="text-xs bg-red-100 dark:bg-red-900/30 text-red-600 px-2 py-0.5 rounded-full font-semibold">PDF</span>
+                    </div>
+                    <div className="rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                      <div className="bg-gray-50 dark:bg-gray-800 px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                        <span className="text-xs font-medium text-gray-500 flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5" /> Official Job Circular Document
+                        </span>
+                        <a
+                          href={post.circular_pdf}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-bold text-[#006A4E] flex items-center gap-1 hover:underline"
+                        >
+                          <Download className="w-3.5 h-3.5" /> Download
+                        </a>
+                      </div>
+                      <iframe
+                        src={`${post.circular_pdf}#toolbar=0&navpanes=0&scrollbar=0`}
+                        className="w-full"
+                        style={{ height: '700px' }}
+                        title="Official Circular PDF"
+                      />
+                    </div>
+                    <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
+                      <FileText className="w-3 h-3" /> Can&apos;t view? <a href={post.circular_pdf} target="_blank" rel="noopener noreferrer" className="text-[#006A4E] hover:underline font-medium">Open PDF directly</a>
+                    </p>
+                  </div>
+                )}
+
                 {/* Body */}
                 <div
                   className="mt-6 post-body"
@@ -340,6 +413,46 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
           {/* ── Sidebar ── */}
           <aside className="hidden lg:block space-y-6">
+
+            {/* Apply / PDF quick actions */}
+            {(post.apply_online_url || post.official_website || post.circular_pdf) && (
+              <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 space-y-2.5">
+                <h3 className="font-bold text-gray-800 dark:text-white text-sm pb-3 border-b border-gray-100 dark:border-gray-800">Quick Actions</h3>
+                {post.apply_online_url && (
+                  <a
+                    href={post.apply_online_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 w-full px-4 py-3 rounded-xl bg-[#006A4E] text-white text-sm font-bold hover:bg-[#005040] transition-colors shadow-md shadow-[#006A4E]/20"
+                  >
+                    <ExternalLink className="w-4 h-4 shrink-0" />
+                    <span>Apply Online</span>
+                  </a>
+                )}
+                {post.circular_pdf && (
+                  <a
+                    href={post.circular_pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 w-full px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition-colors shadow-md shadow-red-600/20"
+                  >
+                    <Download className="w-4 h-4 shrink-0" />
+                    <span>Download Circular PDF</span>
+                  </a>
+                )}
+                {post.official_website && (
+                  <a
+                    href={post.official_website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 w-full px-4 py-3 rounded-xl border border-blue-200 dark:border-blue-900/40 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/20 text-sm font-bold hover:bg-blue-100 dark:hover:bg-blue-950/40 transition-colors"
+                  >
+                    <Globe className="w-4 h-4 shrink-0" />
+                    <span>Official Website</span>
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* Job Alert CTA */}
             <div className="bg-gradient-to-br from-[#006A4E] to-[#004D38] rounded-2xl p-5 text-white relative overflow-hidden">

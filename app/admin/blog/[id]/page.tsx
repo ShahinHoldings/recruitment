@@ -8,10 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import RichTextEditor from '@/components/admin/RichTextEditor';
-import {
-  ChevronLeft, Save, Loader2, Trash2, Eye, EyeOff,
-  Upload, Search, Globe, Tag, Info, X, ImageIcon,
-} from 'lucide-react';
+import { ChevronLeft, Save, Loader as Loader2, Trash2, Eye, EyeOff, Upload, Search, Globe, Tag, Info, X, Image as ImageIcon, FileText, Link2 } from 'lucide-react';
 
 function slugify(str: string) {
   return str.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
@@ -33,10 +30,12 @@ export default function EditBlogPostPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(false);
   const [activeTab, setActiveTab] = useState<'content' | 'seo'>('content');
@@ -57,6 +56,9 @@ export default function EditBlogPostPage() {
           cover_image: data.cover_image || '',
           excerpt: data.excerpt || '',
           excerpt_bn: data.excerpt_bn || '',
+          circular_pdf: data.circular_pdf || '',
+          official_website: data.official_website || '',
+          apply_online_url: data.apply_online_url || '',
         });
       }
       setLoading(false);
@@ -78,6 +80,21 @@ export default function EditBlogPostPage() {
       setError('Cover image upload failed.');
     } finally {
       setUploadingCover(false);
+    }
+  };
+
+  const uploadCircularPdf = async (file: File) => {
+    setUploadingPdf(true);
+    try {
+      const path = `circulars/${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`;
+      const { error: upErr } = await supabase.storage.from('blog-images').upload(path, file, { upsert: false, contentType: 'application/pdf' });
+      if (upErr) throw upErr;
+      const { data } = supabase.storage.from('blog-images').getPublicUrl(path);
+      set('circular_pdf', data.publicUrl);
+    } catch {
+      setError('PDF upload failed.');
+    } finally {
+      setUploadingPdf(false);
     }
   };
 
@@ -104,6 +121,9 @@ export default function EditBlogPostPage() {
       meta_description: form.meta_description,
       meta_keywords: form.meta_keywords,
       canonical_url: form.canonical_url,
+      circular_pdf: form.circular_pdf,
+      official_website: form.official_website,
+      apply_online_url: form.apply_online_url,
       published_at: form.status === 'published' && !form.published_at ? new Date().toISOString() : form.published_at,
       updated_at: new Date().toISOString(),
     };
@@ -337,6 +357,79 @@ export default function EditBlogPostPage() {
                   e.target.value = '';
                 }}
               />
+            </div>
+
+            {/* Official Circular PDF */}
+            <div className="space-y-2 pt-1 border-t border-gray-100 dark:border-gray-700 mt-2">
+              <Label className="flex items-center gap-1.5"><FileText className="w-3.5 h-3.5 text-red-500" /> Official Circular PDF</Label>
+              <div className="flex flex-col sm:flex-row gap-3 items-start">
+                {form.circular_pdf ? (
+                  <div className="flex items-center gap-2 px-3 py-2 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 rounded-xl text-sm flex-1">
+                    <FileText className="w-4 h-4 text-red-500 shrink-0" />
+                    <a href={form.circular_pdf} target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline truncate text-xs font-medium flex-1">
+                      {form.circular_pdf.split('/').pop()}
+                    </a>
+                    <button type="button" onClick={() => set('circular_pdf', '')} className="text-gray-400 hover:text-red-500 shrink-0">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => pdfInputRef.current?.click()}
+                    disabled={uploadingPdf}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-dashed border-red-200 dark:border-red-900/30 text-red-500 hover:border-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-sm font-medium shrink-0"
+                  >
+                    {uploadingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                    {uploadingPdf ? 'Uploading...' : 'Upload PDF'}
+                  </button>
+                )}
+                <div className="flex-1 space-y-1.5 w-full">
+                  <p className="text-xs text-gray-500">Or paste PDF URL:</p>
+                  <Input
+                    value={form.circular_pdf || ''}
+                    onChange={e => set('circular_pdf', e.target.value)}
+                    placeholder="https://..."
+                    className="focus-visible:ring-[#006A4E] text-sm"
+                  />
+                </div>
+              </div>
+              <input
+                ref={pdfInputRef}
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={e => {
+                  const f = e.target.files?.[0];
+                  if (f) uploadCircularPdf(f);
+                  e.target.value = '';
+                }}
+              />
+              <p className="text-xs text-gray-400">Upload the official circular PDF — visitors will be able to view and download it.</p>
+            </div>
+
+            {/* Action Links */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 border-t border-gray-100 dark:border-gray-700 mt-2">
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-blue-500" /> Official Website</Label>
+                <Input
+                  value={form.official_website || ''}
+                  onChange={e => set('official_website', e.target.value)}
+                  placeholder="https://bpsc.gov.bd"
+                  className="focus-visible:ring-[#006A4E]"
+                />
+                <p className="text-xs text-gray-400">The official organization/ministry website</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5"><Link2 className="w-3.5 h-3.5 text-green-500" /> Apply Online URL</Label>
+                <Input
+                  value={form.apply_online_url || ''}
+                  onChange={e => set('apply_online_url', e.target.value)}
+                  placeholder="https://apply.teletalk.com.bd/..."
+                  className="focus-visible:ring-[#006A4E]"
+                />
+                <p className="text-xs text-gray-400">Direct link for online applications</p>
+              </div>
             </div>
           </div>
 
