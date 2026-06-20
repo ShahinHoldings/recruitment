@@ -102,7 +102,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <Sparkles className="w-3 h-3 text-yellow-300" />
           <span className={lang === 'bn' ? 'font-bengali' : ''}>
-            {t('Bangladesh\'s #1 Job Portal – 20,000+ Jobs Daily', 'বাংলাদেশের #১ চাকরি পোর্টাল – প্রতিদিন ২০,০০০+ চাকরি')}
+            {t("Bangladesh's #1 Job Portal", 'বাংলাদেশের #১ চাকরি পোর্টাল')}
           </span>
         </div>
         <div className="flex items-center gap-4">
