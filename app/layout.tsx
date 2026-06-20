@@ -59,6 +59,9 @@ export const metadata: Metadata = {
     google: 'google-site-verification-code',
     yandex: 'yandex-verification-code',
   },
+  other: {
+    'google-adsense-account': 'ca-pub-7352016699694301',
+  },
   category: 'Jobs, Career, Recruitment, Employment',
 };
 
@@ -117,6 +120,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-MKQ3XP96ZM');` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7352016699694301"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="min-h-screen bg-background font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>

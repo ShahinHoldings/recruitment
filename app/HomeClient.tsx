@@ -12,6 +12,7 @@ import { BlogPost } from '@/lib/db';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Bell, Users, Building2, MapPin, Briefcase, Star, CircleCheck as CheckCircle, TrendingUp, Award, Zap, ChevronRight, Clock, Newspaper, Eye, Calendar } from 'lucide-react';
+import AdUnit from '@/components/AdUnit';
 
 const tickerItems = [
   'BPSC 46th BCS Circular 2026',
@@ -301,6 +302,9 @@ export default function HomeClient({ featuredJobs, latestJobs, categories, lates
             </div>
           </section>
         )}
+
+        {/* Ad — between categories and featured jobs */}
+        <AdUnit slot="5678901234" format="horizontal" style={{ minHeight: '90px' }} />
 
         {/* Featured Jobs */}
         {featuredJobs.length > 0 && (

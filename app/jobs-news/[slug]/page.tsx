@@ -9,6 +9,7 @@ import {
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import AdUnit from '@/components/AdUnit';
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -317,6 +318,11 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                   className="mt-6 post-body"
                   dangerouslySetInnerHTML={{ __html: post.content || '<p class="text-gray-400">Content coming soon...</p>' }}
                 />
+
+                {/* In-article Ad */}
+                <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
+                  <AdUnit slot="9876543210" format="auto" style={{ minHeight: '100px' }} />
+                </div>
 
                 {/* Tags */}
                 {tags.length > 0 && (
