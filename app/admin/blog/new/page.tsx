@@ -113,7 +113,7 @@ export default function NewBlogPostPage() {
       content: form.content,
       content_bn: form.content_bn,
       author_name: form.author_name,
-      category: form.category.toLowerCase().replace(/\s+/g, '-'),
+      category: form.category.toLowerCase(),
       cover_image: form.cover_image,
       tags: form.tags ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
       status: form.status,

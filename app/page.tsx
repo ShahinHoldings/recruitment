@@ -2,6 +2,8 @@ import { fetchFeaturedJobs, fetchLatestJobs, getJobStats, fetchCategoryCounts, f
 import { categories } from '@/lib/mockData';
 import HomeClient from './HomeClient';
 
+export const revalidate = 60;
+
 const siteUrl = 'https://recruitment.bd';
 
 export async function generateMetadata() {

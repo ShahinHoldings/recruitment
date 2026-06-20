@@ -10,6 +10,9 @@ import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
+export const revalidate = 60;
+export const dynamicParams = true;
+
 async function getPost(slug: string) {
   const { data } = await supabase
     .from('blog_posts')

@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   description: 'Latest job circulars, exam notices, admit cards, and career news from Bangladesh. সর্বশেষ চাকরির সংবাদ ও নিয়োগ বিজ্ঞপ্তি।',
 };
 
+export const revalidate = 60;
+
 async function getBlogPosts() {
   const { data } = await supabase
     .from('blog_posts')
