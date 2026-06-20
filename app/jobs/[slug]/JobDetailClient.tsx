@@ -12,12 +12,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { Job, formatTaka } from '@/lib/mockData';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
-import {
-  MapPin, Users, Briefcase, GraduationCap, Clock, Share2,
-  Bookmark, BookmarkCheck, Download, ChevronRight, Facebook,
-  MessageCircle, Link2, DollarSign, CheckCircle, Loader2, LogIn,
-  AlertCircle,
-} from 'lucide-react';
+import { MapPin, Users, Briefcase, GraduationCap, Clock, Share2, Bookmark, BookmarkCheck, Download, ChevronRight, Facebook, MessageCircle, Link2, DollarSign, CircleCheck as CheckCircle, Loader as Loader2, LogIn, CircleAlert as AlertCircle } from 'lucide-react';
 
 interface Props {
   job: Job;
@@ -181,27 +176,31 @@ export default function JobDetailClient({ job, related }: Props) {
                 </div>
               </div>
 
-              {/* Key info row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-gray-100 dark:border-gray-800">
-                {[
-                  { icon: Users, label: t('Vacancies', 'পদ সংখ্যা'), value: `${job.vacancies}` },
-                  { icon: MapPin, label: t('Location', 'অবস্থান'), value: job.location },
-                  { icon: DollarSign, label: t('Salary', 'বেতন'), value: `${formatTaka(job.salary_min)}–${formatTaka(job.salary_max)}` },
-                  { icon: Briefcase, label: t('Job Type', 'চাকরির ধরন'), value: t('Full-time', 'পূর্ণকালীন') },
-                ].map((item, i) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={i} className="flex items-start gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-[#006A4E]" />
-                      </div>
-                      <div>
-                        <p className={`text-xs text-gray-500 ${lang === 'bn' ? 'font-bengali' : ''}`}>{item.label}</p>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{item.value}</p>
-                      </div>
-                    </div>
-                  );
-                })}
+              {/* Key-info summary table — semantic HTML for crawlers */}
+              <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-800 overflow-x-auto">
+                <table className="w-full text-sm border-collapse">
+                  <caption className="sr-only">Job Summary: {job.title_en} at {job.org_name}</caption>
+                  <tbody>
+                    {[
+                      { label: t('Post Name', 'পদের নাম'), value: lang === 'en' ? job.title_en : job.title_bn },
+                      { label: t('Organization', 'প্রতিষ্ঠান'), value: lang === 'en' ? job.org_name : job.org_name_bn },
+                      { label: t('Vacancies', 'পদ সংখ্যা'), value: String(job.vacancies) },
+                      { label: t('Salary', 'বেতন'), value: `${formatTaka(job.salary_min)} – ${formatTaka(job.salary_max)}` },
+                      { label: t('Location', 'অবস্থান'), value: job.location },
+                      { label: t('Employment Type', 'চাকরির ধরন'), value: t('Full-time', 'পূর্ণকালীন') },
+                      { label: t('Application Deadline', 'আবেদনের শেষ তারিখ'), value: new Date(job.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) },
+                    ].map((row, i) => (
+                      <tr key={i} className={i % 2 === 0 ? 'bg-gray-50 dark:bg-gray-800/50' : 'bg-white dark:bg-gray-900'}>
+                        <th scope="row" className={`text-left px-4 py-2.5 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap w-44 border-b border-gray-100 dark:border-gray-800 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                          {row.label}
+                        </th>
+                        <td className={`px-4 py-2.5 text-gray-800 dark:text-gray-200 font-medium border-b border-gray-100 dark:border-gray-800 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                          {row.value}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               {/* Countdown timer */}
@@ -425,6 +424,43 @@ export default function JobDetailClient({ job, related }: Props) {
                 </Button>
               </div>
             </div>
+
+            {/* Similar Jobs — below main content, above sidebar on mobile */}
+            {related.length > 0 && (
+              <section aria-label="Similar Jobs">
+                <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                  <h2 className={`text-lg font-bold text-gray-900 dark:text-white mb-5 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                    {t('Similar Jobs You May Like', 'আপনার পছন্দের সমজাতীয় চাকরি')}
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {related.slice(0, 4).map((j) => (
+                      <Link
+                        key={j.id}
+                        href={`/jobs/${j.slug}`}
+                        aria-label={`View ${j.title_en} job at ${j.org_name}`}
+                        className="group flex gap-3 p-3 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-[#006A4E]/30 hover:bg-[#006A4E]/3 transition-all"
+                      >
+                        <OrgLogo name={j.org_name} color={j.logo_color} initials={j.logo_initials} size="sm" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-[#006A4E] transition-colors line-clamp-2 leading-snug">
+                            {j.title_en} at {j.org_name}
+                          </p>
+                          <p className="text-xs text-gray-400 mt-1">
+                            {j.location} · Apply by {new Date(j.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link
+                    href={`/category/${job.category}`}
+                    className="mt-5 flex items-center gap-1.5 text-sm text-[#006A4E] font-semibold hover:underline"
+                  >
+                    Browse all {job.category.replace(/-/g, ' ')} jobs <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Sidebar */}

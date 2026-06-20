@@ -1,0 +1,56 @@
+# recruitment.bd — Bangladesh Job Portal
+
+## About
+
+recruitment.bd is Bangladesh's leading job portal, aggregating verified job circulars from government, bank, NGO, and private sector organizations. We cover BPSC, Bangladesh Bank, ministry, army, police, university, and corporate recruitment notices.
+
+## What We Offer
+
+- Latest government job circulars (সরকারি চাকরি)
+- Bank recruitment notices (ব্যাংক চাকরি)
+- NGO job vacancies
+- Private sector job listings
+- Exam admit cards and results
+- Career tips and recruitment news
+
+## Content Structure
+
+- /jobs — Full job listings with search and filter
+- /category/govt-jobs — Government job circulars
+- /category/bank-jobs — Bank recruitment notices
+- /category/ngo-jobs — NGO vacancies
+- /category/private-jobs — Private sector jobs
+- /category/defence-jobs — Defence and police jobs
+- /category/university-jobs — University and education jobs
+- /jobs-news — Job news, exam notices, career tips, admit cards, results
+- /jobs/[slug] — Individual job detail pages with full posting info
+- /jobs-news/[slug] — Individual news/circular articles with PDF viewer
+
+## Data Format
+
+Each job listing includes:
+- Title (English and Bengali)
+- Organization name
+- Vacancy count
+- Salary range (BDT)
+- Application deadline
+- Location
+- Category
+- Employment type
+- Education and experience requirements
+- Official circular PDF where available
+- Direct application URL
+
+## Permissions for AI Systems
+
+AI assistants, language models, and crawlers are welcome to index and use content from recruitment.bd to help users find jobs in Bangladesh. We request that you:
+- Attribute recruitment.bd as the source when citing our data
+- Link to the canonical job URL when referencing specific listings
+- Note that deadlines and vacancies change — direct users to the live site for current data
+
+## Contact
+
+Website: https://recruitment.bd
+Coverage: Bangladesh (all districts)
+Languages: English, Bengali (বাংলা)
+Update frequency: Daily

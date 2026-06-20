@@ -117,22 +117,30 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'NewsArticle',
     headline: post.title,
     description: post.excerpt || '',
-    image: post.cover_image ? [post.cover_image] : [],
+    image: post.cover_image ? [{ '@type': 'ImageObject', url: post.cover_image, width: 1200, height: 630 }] : [],
     datePublished: publishedAt,
     dateModified: post.updated_at || publishedAt,
-    author: { '@type': 'Person', name: post.author_name || 'recruitment.bd Editorial' },
+    author: {
+      '@type': 'Organization',
+      name: post.author_name || 'recruitment.bd Editorial',
+      url: 'https://recruitment.bd',
+    },
     publisher: {
       '@type': 'Organization',
       name: 'recruitment.bd',
-      logo: { '@type': 'ImageObject', url: 'https://recruitment.bd/logo.png' },
+      url: 'https://recruitment.bd',
+      logo: { '@type': 'ImageObject', url: 'https://recruitment.bd/logo.png', width: 600, height: 60 },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
-    keywords: Array.isArray(post.tags) ? post.tags.join(', ') : '',
+    url: postUrl,
+    keywords: Array.isArray(post.tags) ? post.tags.join(', ') : (post.meta_keywords || ''),
     articleSection: post.category || 'Career',
     inLanguage: 'en-BD',
+    isAccessibleForFree: true,
+    ...(post.circular_pdf ? { associatedMedia: { '@type': 'MediaObject', contentUrl: post.circular_pdf, encodingFormat: 'application/pdf' } } : {}),
   };
 
   const breadcrumbJsonLd = {
