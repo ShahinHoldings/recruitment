@@ -223,105 +223,7 @@ export default function HomeClient({ featuredJobs, latestJobs, categories, lates
           </div>
         </section>
 
-        {/* Featured Jobs */}
-        {featuredJobs.length > 0 && (
-          <section>
-            <div className="flex items-center justify-between mb-6 sm:mb-8">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-8 h-1 bg-[#F42A41] rounded-full" />
-                  <span className={`text-xs font-semibold text-[#F42A41] uppercase tracking-wider ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                    {t('Top Picks', 'শীর্ষ নির্বাচন')}
-                  </span>
-                </div>
-                <h2 className={`text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                  {t('Featured Circulars', 'ফিচার্ড বিজ্ঞপ্তি')}
-                </h2>
-                <p className={`text-gray-500 text-sm mt-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                  {t('Top picks curated for you', 'আপনার জন্য বাছাই করা শীর্ষ চাকরি')}
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {featuredJobs.map((job) => (
-                <JobCard key={job.id} job={job} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Why Choose Us */}
-        <section>
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="flex items-center justify-center gap-2 mb-1">
-              <div className="w-8 h-1 bg-[#006A4E] rounded-full" />
-              <span className={`text-xs font-semibold text-[#006A4E] uppercase tracking-wider ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                {t('Why Us', 'কেন আমরা')}
-              </span>
-              <div className="w-8 h-1 bg-[#006A4E] rounded-full" />
-            </div>
-            <h2 className={`text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
-              {t('Why Choose recruitment.bd?', 'recruitment.bd কেন বেছে নিবেন?')}
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {whyUsItems.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <div key={i} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6 text-center hover:shadow-lg hover:border-[#006A4E]/20 transition-all group">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#006A4E]/10 flex items-center justify-center mx-auto mb-3 sm:mb-4 group-hover:bg-[#006A4E]/20 transition-colors">
-                    <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#006A4E]" />
-                  </div>
-                  <h3 className={`font-bold text-gray-900 dark:text-white text-sm sm:text-base mb-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                    {lang === 'en' ? item.label_en : item.label_bn}
-                  </h3>
-                  <p className={`text-xs sm:text-sm text-gray-500 ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                    {lang === 'en' ? item.desc_en : item.desc_bn}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Latest Jobs */}
-        <section>
-          <div className="flex items-center justify-between mb-6 sm:mb-8">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-8 h-1 bg-[#006A4E] rounded-full" />
-                <span className={`text-xs font-semibold text-[#006A4E] uppercase tracking-wider ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                  {t('Just Posted', 'সদ্য পোস্ট')}
-                </span>
-              </div>
-              <h2 className={`text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                {t('Latest Job Circulars', 'সর্বশেষ নিয়োগ বিজ্ঞপ্তি')}
-              </h2>
-              <p className={`text-gray-500 text-sm mt-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>
-                {t('Freshly posted today', 'আজকে নতুন পোস্ট করা')}
-              </p>
-            </div>
-            <Link href="/jobs" className="hidden sm:block">
-              <Button variant="ghost" size="sm" className="text-[#006A4E] hover:bg-green-50 gap-1">
-                {t('View All Jobs', 'সব চাকরি দেখুন')} <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-            {latestJobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </div>
-          <div className="text-center mt-8">
-            <Link href="/jobs">
-              <Button className="bg-[#006A4E] hover:bg-[#005040] text-white border-0 px-8 py-3 h-auto gap-2 text-sm sm:text-base font-semibold rounded-xl shadow-lg shadow-[#006A4E]/20 hover:shadow-xl hover:shadow-[#006A4E]/30 transition-all">
-                {t('See All Circulars', 'সকল বিজ্ঞপ্তি দেখুন')} <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-        </section>
-
-        {/* Latest Govt. Job Circulars (Blog Posts) */}
+        {/* Latest Govt. Job Circulars (Blog Posts) — PRIMARY SECTION */}
         {latestBlogPosts.length > 0 && (
           <section>
             <div className="flex items-center justify-between mb-6 sm:mb-8">
@@ -390,15 +292,113 @@ export default function HomeClient({ featuredJobs, latestJobs, categories, lates
                 </Link>
               ))}
             </div>
-            <div className="text-center mt-8 sm:hidden">
+            <div className="text-center mt-8">
               <Link href="/jobs-news">
-                <Button variant="outline" size="sm" className="text-[#006A4E] border-[#006A4E]/30 gap-1">
-                  {t('View All News', 'সব খবর দেখুন')} <ChevronRight className="w-4 h-4" />
+                <Button className="bg-[#F42A41] hover:bg-[#d42236] text-white border-0 px-8 py-3 h-auto gap-2 text-sm sm:text-base font-semibold rounded-xl shadow-lg shadow-[#F42A41]/20 hover:shadow-xl hover:shadow-[#F42A41]/30 transition-all">
+                  {t('View All Govt. Circulars', 'সব সরকারি বিজ্ঞপ্তি দেখুন')} <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
             </div>
           </section>
         )}
+
+        {/* Featured Jobs */}
+        {featuredJobs.length > 0 && (
+          <section>
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-8 h-1 bg-[#F42A41] rounded-full" />
+                  <span className={`text-xs font-semibold text-[#F42A41] uppercase tracking-wider ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                    {t('Top Picks', 'শীর্ষ নির্বাচন')}
+                  </span>
+                </div>
+                <h2 className={`text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                  {t('Featured Circulars', 'ফিচার্ড বিজ্ঞপ্তি')}
+                </h2>
+                <p className={`text-gray-500 text-sm mt-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                  {t('Top picks curated for you', 'আপনার জন্য বাছাই করা শীর্ষ চাকরি')}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {featuredJobs.map((job) => (
+                <JobCard key={job.id} job={job} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Latest Jobs */}
+        <section>
+          <div className="flex items-center justify-between mb-6 sm:mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <div className="w-8 h-1 bg-[#006A4E] rounded-full" />
+                <span className={`text-xs font-semibold text-[#006A4E] uppercase tracking-wider ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                  {t('Just Posted', 'সদ্য পোস্ট')}
+                </span>
+              </div>
+              <h2 className={`text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                {t('Latest Job Circulars', 'সর্বশেষ নিয়োগ বিজ্ঞপ্তি')}
+              </h2>
+              <p className={`text-gray-500 text-sm mt-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                {t('Freshly posted today', 'আজকে নতুন পোস্ট করা')}
+              </p>
+            </div>
+            <Link href="/jobs" className="hidden sm:block">
+              <Button variant="ghost" size="sm" className="text-[#006A4E] hover:bg-green-50 gap-1">
+                {t('View All Jobs', 'সব চাকরি দেখুন')} <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {latestJobs.map((job) => (
+              <JobCard key={job.id} job={job} />
+            ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link href="/jobs">
+              <Button className="bg-[#006A4E] hover:bg-[#005040] text-white border-0 px-8 py-3 h-auto gap-2 text-sm sm:text-base font-semibold rounded-xl shadow-lg shadow-[#006A4E]/20 hover:shadow-xl hover:shadow-[#006A4E]/30 transition-all">
+                {t('See All Circulars', 'সকল বিজ্ঞপ্তি দেখুন')} <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+        </section>
+
+        {/* Why Choose Us */}
+        <section>
+          <div className="text-center mb-8 sm:mb-10">
+            <div className="flex items-center justify-center gap-2 mb-1">
+              <div className="w-8 h-1 bg-[#006A4E] rounded-full" />
+              <span className={`text-xs font-semibold text-[#006A4E] uppercase tracking-wider ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                {t('Why Us', 'কেন আমরা')}
+              </span>
+              <div className="w-8 h-1 bg-[#006A4E] rounded-full" />
+            </div>
+            <h2 className={`text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
+              {t('Why Choose recruitment.bd?', 'recruitment.bd কেন বেছে নিবেন?')}
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {whyUsItems.map((item, i) => {
+              const Icon = item.icon;
+              return (
+                <div key={i} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6 text-center hover:shadow-lg hover:border-[#006A4E]/20 transition-all group">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#006A4E]/10 flex items-center justify-center mx-auto mb-3 sm:mb-4 group-hover:bg-[#006A4E]/20 transition-colors">
+                    <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#006A4E]" />
+                  </div>
+                  <h3 className={`font-bold text-gray-900 dark:text-white text-sm sm:text-base mb-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                    {lang === 'en' ? item.label_en : item.label_bn}
+                  </h3>
+                  <p className={`text-xs sm:text-sm text-gray-500 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                    {lang === 'en' ? item.desc_en : item.desc_bn}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Employer logos */}
         <section className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 sm:p-8">
