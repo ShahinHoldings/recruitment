@@ -2,7 +2,13 @@
 
 import { useRef, useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Bold, Italic, Underline, Strikethrough, List, ListOrdered, Quote, Code as Code2, AlignLeft, AlignCenter, AlignRight, Link2, Image as ImageIcon, Minus, Undo2, Redo2, Heading1, Heading2, Heading3, Loader as Loader2, Pilcrow } from 'lucide-react';
+import {
+  Bold, Italic, Underline, Strikethrough,
+  List, ListOrdered, Quote, Code2,
+  AlignLeft, AlignCenter, AlignRight,
+  Link2, ImageIcon, Minus, Undo2, Redo2,
+  Heading1, Heading2, Heading3, Loader2, Pilcrow,
+} from 'lucide-react';
 
 interface Props {
   value: string;
@@ -288,32 +294,6 @@ export default function RichTextEditor({
             <Minus size={sz} />
           </ToolbarBtn>
           <Sep />
-          {/* Font family */}
-          <select
-            title="Font Family"
-            className="text-xs border border-gray-200 dark:border-gray-700 rounded-md px-1.5 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 cursor-pointer hover:border-[#006A4E] transition-colors"
-            defaultValue=""
-            onChange={(e) => {
-              if (e.target.value) {
-                editorRef.current?.focus();
-                document.execCommand('fontName', false, e.target.value);
-                if (editorRef.current) onChange(editorRef.current.innerHTML);
-              }
-              e.target.value = '';
-            }}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <option value="" disabled>Font</option>
-            <option value="Arial, sans-serif">Arial</option>
-            <option value="'Times New Roman', serif">Times New Roman</option>
-            <option value="Georgia, serif">Georgia</option>
-            <option value="Verdana, sans-serif">Verdana</option>
-            <option value="'Courier New', monospace">Courier New</option>
-            <option value="Tahoma, sans-serif">Tahoma</option>
-            <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
-            <option value="Impact, sans-serif">Impact</option>
-            <option value="'Hind Siliguri', sans-serif">Hind Siliguri (বাংলা)</option>
-          </select>
           {/* Font size */}
           <select
             title="Font Size"
