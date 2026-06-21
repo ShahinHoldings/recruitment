@@ -35,14 +35,14 @@ const stats = [
 ];
 
 const employerLogos = [
-  { name: 'BPSC', color: '#006A4E', initials: 'BPSC' },
-  { name: 'Bangladesh Bank', color: '#1B4F72', initials: 'BB' },
-  { name: 'BRAC', color: '#E67E22', initials: 'BRAC' },
-  { name: 'Grameen Bank', color: '#17A589', initials: 'GB' },
-  { name: 'IFIC Bank', color: '#C0392B', initials: 'IFIC' },
-  { name: 'Teletalk', color: '#2C3E50', initials: 'TT' },
-  { name: 'Robi', color: '#E74C3C', initials: 'ROBI' },
-  { name: 'UNICEF', color: '#1A5276', initials: 'UN' },
+  { name: 'BPSC', color: '#006A4E', initials: 'BPSC', logoUrl: 'https://bpsc.gov.bd/images/logo.png' },
+  { name: 'Bangladesh Bank', color: '#1B4F72', initials: 'BB', logoUrl: 'https://logo.clearbit.com/bb.org.bd' },
+  { name: 'BRAC', color: '#E67E22', initials: 'BRAC', logoUrl: 'https://logo.clearbit.com/brac.net' },
+  { name: 'Grameen Bank', color: '#17A589', initials: 'GB', logoUrl: 'https://logo.clearbit.com/grameen.com' },
+  { name: 'IFIC Bank', color: '#C0392B', initials: 'IFIC', logoUrl: 'https://logo.clearbit.com/ificbankbd.com' },
+  { name: 'Teletalk', color: '#2C3E50', initials: 'TT', logoUrl: 'https://logo.clearbit.com/teletalk.com.bd' },
+  { name: 'Robi', color: '#E74C3C', initials: 'ROBI', logoUrl: 'https://logo.clearbit.com/robi.com.bd' },
+  { name: 'UNICEF', color: '#1A5276', initials: 'UN', logoUrl: 'https://logo.clearbit.com/unicef.org' },
 ];
 
 const whyUsItems = [
@@ -409,9 +409,12 @@ export default function HomeClient({ featuredJobs, latestJobs, categories, lates
           <h2 className={`text-center text-base sm:text-lg font-bold text-gray-500 dark:text-gray-400 mb-6 sm:mb-8 ${lang === 'bn' ? 'font-bengali' : ''}`}>
             {t('Top Employers & Organizations', 'শীর্ষ নিয়োগকর্তা ও প্রতিষ্ঠান')}
           </h2>
-          <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+          <div className="flex flex-wrap justify-center gap-6 sm:gap-8">
             {employerLogos.map((emp) => (
-              <OrgLogo key={emp.name} name={emp.name} color={emp.color} initials={emp.initials} size="lg" />
+              <div key={emp.name} className="flex flex-col items-center gap-2 group">
+                <OrgLogo name={emp.name} color={emp.color} initials={emp.initials} logoUrl={emp.logoUrl} size="lg" />
+                <span className="text-xs text-gray-500 font-medium group-hover:text-[#006A4E] transition-colors text-center max-w-[80px] leading-tight">{emp.name}</span>
+              </div>
             ))}
           </div>
         </section>
