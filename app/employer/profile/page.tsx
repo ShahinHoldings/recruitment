@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -332,15 +330,11 @@ export default function EmployerProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-12 h-12 border-4 border-gray-200 border-t-[#F42A41] rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading profile...</p>
-          </div>
+      <div className="flex-1 flex items-center justify-center py-20">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-gray-200 border-t-[#F42A41] rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading profile...</p>
         </div>
-        <Footer />
       </div>
     );
   }
@@ -348,9 +342,8 @@ export default function EmployerProfilePage() {
   const completion = calculateCompletion();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-      <Navbar />
-      <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full">
+    <div className="w-full">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
@@ -765,7 +758,6 @@ export default function EmployerProfilePage() {
           </Link>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

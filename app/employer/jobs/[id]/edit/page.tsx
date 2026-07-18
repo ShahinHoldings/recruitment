@@ -169,7 +169,7 @@ export default function EditJobPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex-1 flex items-center justify-center py-20">
         <Loader2 className="w-8 h-8 animate-spin text-[#F42A41]" />
       </div>
     );
@@ -177,7 +177,7 @@ export default function EditJobPage() {
 
   if (error && !formData.title) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
+      <div className="py-8">
         <div className="max-w-3xl mx-auto">
           <Button variant="ghost" onClick={() => router.push('/employer/jobs')} className="mb-4 gap-2">
             <ArrowLeft className="w-4 h-4" /> Back to Jobs
@@ -191,7 +191,7 @@ export default function EditJobPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="w-full">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center gap-4 mb-8">
           <Button variant="ghost" size="sm" onClick={() => router.push('/employer/jobs')} className="gap-2">

@@ -3,8 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import {
   Lock, Bell, User, CreditCard, AlertTriangle,
   Eye, EyeOff, Loader2, LogOut, XCircle, ShieldCheck,
@@ -98,12 +96,8 @@ export default function EmployerSettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#F42A41]" />
-        </div>
-        <Footer />
+      <div className="flex-1 flex items-center justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-[#F42A41]" />
       </div>
     );
   }
@@ -117,9 +111,8 @@ export default function EmployerSettingsPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-      <Navbar />
-      <div className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full">
+    <div className="w-full">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Settings</h1>
@@ -276,7 +269,6 @@ export default function EmployerSettingsPage() {
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

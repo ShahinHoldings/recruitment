@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -93,24 +91,18 @@ export default function EmployerDashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-12 h-12 border-4 border-gray-200 border-t-[#F42A41] rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-gray-500 text-sm">Loading dashboard...</p>
-          </div>
+      <div className="flex-1 flex items-center justify-center py-20">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-gray-200 border-t-[#F42A41] rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-gray-500 text-sm">Loading dashboard...</p>
         </div>
-        <Footer />
       </div>
     );
   }
 
   if (!company) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-        <Navbar />
-        <div className="flex-1 py-12 px-4">
+      <div className="py-12 px-4">
           <div className="max-w-lg mx-auto">
             <div className="bg-white dark:bg-gray-900 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600 p-8 sm:p-12 text-center">
               <div className="w-16 h-16 rounded-2xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center mx-auto mb-6">
@@ -126,8 +118,6 @@ export default function EmployerDashboardPage() {
             </div>
           </div>
         </div>
-        <Footer />
-      </div>
     );
   }
 
@@ -139,9 +129,7 @@ export default function EmployerDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-      <Navbar />
-      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full">
+    <div className="w-full">
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
@@ -253,8 +241,6 @@ export default function EmployerDashboardPage() {
             </div>
           )}
         </div>
-      </div>
-      <Footer />
     </div>
   );
 }

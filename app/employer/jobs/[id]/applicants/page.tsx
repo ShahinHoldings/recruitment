@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import { supabase } from '@/lib/supabase';
 import {
   ArrowLeft, Search, Download, MessageSquare, CheckCircle,
@@ -172,33 +170,24 @@ export default function ApplicantsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center"><p className="text-gray-600">Loading applicants...</p></div>
-        <Footer />
-      </div>
+      <div className="flex-1 flex items-center justify-center py-20"><p className="text-gray-600">Loading applicants...</p></div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
-        <Navbar />
-        <div className="flex-1 p-8">
-          <div className="max-w-7xl mx-auto">
-            <Button onClick={() => router.push('/employer/jobs')} variant="ghost"><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
-            <div className="mt-8 p-6 bg-red-50 border border-red-200 rounded-lg"><p className="text-red-700">{error}</p></div>
-          </div>
+      <div className="py-8">
+        <div className="max-w-7xl mx-auto">
+          <Button onClick={() => router.push('/employer/jobs')} variant="ghost"><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
+          <div className="mt-8 p-6 bg-red-50 border border-red-200 rounded-lg"><p className="text-red-700">{error}</p></div>
         </div>
-        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
-      <Navbar />
-      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+    <div className="w-full">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
           <Button onClick={() => router.push('/employer/jobs')} variant="ghost" size="sm">
@@ -396,7 +385,6 @@ export default function ApplicantsPage() {
           </div>
         )}
       </div>
-      <Footer />
     </div>
   );
 }
