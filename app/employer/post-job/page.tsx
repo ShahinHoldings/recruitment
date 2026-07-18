@@ -743,7 +743,7 @@ export default function PostJobPage() {
         logo_color: '#F42A41',
         logo_initials: logoInitials,
         view_count: 0,
-        posted_date: new Date().toISOString(),
+        posted_date: new Date().toISOString().split('T')[0],
       };
 
       const { error: insertError } = await supabase
@@ -755,7 +755,8 @@ export default function PostJobPage() {
       router.push('/employer/jobs?success=true');
     } catch (err) {
       console.error('Publish error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to publish job');
+      const msg = (err as any)?.message || (err as any)?.error_description || 'Failed to publish job';
+      setError(msg);
     } finally {
       setLoading(false);
     }
