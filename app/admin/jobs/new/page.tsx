@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { ChevronLeft, Save, Loader2 } from 'lucide-react';
 
 const CATEGORIES = ['govt-jobs','bank-jobs','ngo-jobs','private-jobs','defence-jobs','teaching-jobs','it-jobs','health-jobs'];
-const ORG_TYPES = ['govt','bank','ngo','private'];
+const ORG_TYPES = ['govt','bank','ngo','private','Public','Multinational'];
 const DISTRICTS = ['Dhaka','Chittagong','Sylhet','Rajshahi','Khulna','Barisal','Rangpur','Mymensingh','Comilla','Narayanganj','Gazipur','Tangail','Jessore','Bogra','Dinajpur'];
 
 function slugify(str: string) {

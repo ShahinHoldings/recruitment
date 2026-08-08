@@ -94,7 +94,7 @@ function SearchResults() {
   const filteredResults = useMemo(() => {
     let r = [...results];
     if (filters.categories.length > 0) r = r.filter(j => filters.categories.includes(j.category));
-    if (filters.orgTypes.length > 0) r = r.filter(j => filters.orgTypes.includes(j.org_type));
+    if (filters.orgTypes.length > 0) r = r.filter(j => filters.orgTypes.some(ot => ot.toLowerCase() === (j.org_type || '').toLowerCase()));
     if (filters.location) r = r.filter(j => j.location.toLowerCase().includes(filters.location.toLowerCase()));
     if (filters.salaryMin > 0) r = r.filter(j => j.salary_max >= filters.salaryMin);
     if (filters.salaryMax < 200000) r = r.filter(j => j.salary_min <= filters.salaryMax);

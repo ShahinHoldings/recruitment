@@ -216,6 +216,8 @@ export default function PostJobPage() {
                   <option value="bank">{t('Bank', 'ব্যাংক')}</option>
                   <option value="ngo">NGO</option>
                   <option value="private">{t('Private', 'বেসরকারি')}</option>
+                  <option value="Public">{t('Public', 'পাবলিক')}</option>
+                  <option value="Multinational">{t('Multinational', 'বহুজাতিক')}</option>
                 </select>
               </div>
               <div className="space-y-2">

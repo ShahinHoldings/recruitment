@@ -16,10 +16,17 @@ interface JobCardProps {
 
 const orgTypeLabels: Record<string, { en: string; bn: string; color: string }> = {
   govt: { en: 'Government', bn: 'সরকারি', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
+  Government: { en: 'Government', bn: 'সরকারি', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
   bank: { en: 'Bank', bn: 'ব্যাংক', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' },
   ngo: { en: 'NGO', bn: 'এনজিও', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' },
+  NGO: { en: 'NGO', bn: 'এনজিও', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' },
   private: { en: 'Private', bn: 'বেসরকারি', color: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300' },
+  Private: { en: 'Private', bn: 'বেসরকারি', color: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300' },
+  Public: { en: 'Public', bn: 'পাবলিক', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' },
+  Multinational: { en: 'Multinational', bn: 'বহুজাতিক', color: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300' },
 };
+
+const fallbackOrgType = { en: 'Organization', bn: 'প্রতিষ্ঠান', color: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300' };
 
 const deadlineColors: Record<string, string> = {
   red: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
@@ -31,7 +38,7 @@ const JobCard = memo(function JobCard({ job, variant = 'default' }: JobCardProps
   const { lang, t } = useLanguage();
   const days = getDaysUntilDeadline(job.deadline);
   const badgeColor = getDeadlineBadgeColor(job.deadline);
-  const orgType = orgTypeLabels[job.org_type];
+  const orgType = orgTypeLabels[job.org_type] || fallbackOrgType;
 
   const deadlineText = days < 0
     ? t('Expired', 'মেয়াদ শেষ')

@@ -55,7 +55,7 @@ export default function JobsClient({ initialJobs }: Props) {
       result = result.filter(j => filters.categories.includes(j.category));
     }
     if (filters.orgTypes.length > 0) {
-      result = result.filter(j => filters.orgTypes.includes(j.org_type));
+      result = result.filter(j => filters.orgTypes.some(ot => ot.toLowerCase() === (j.org_type || '').toLowerCase()));
     }
     if (filters.location) {
       result = result.filter(j => j.location.toLowerCase().includes(filters.location.toLowerCase()));

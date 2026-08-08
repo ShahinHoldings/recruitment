@@ -54,7 +54,7 @@ function CompanyModal({ company, onClose, onSave }: {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Organization Type</label>
               <select value={form.org_type || 'private'} onChange={e => set('org_type', e.target.value)}
                 className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-[#006A4E]">
-                {['govt','bank','ngo','private'].map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
+                {['govt','bank','ngo','private','Public','Multinational'].map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">

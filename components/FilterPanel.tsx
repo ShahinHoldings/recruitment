@@ -40,6 +40,8 @@ const orgTypes = [
   { value: 'bank', label_en: 'Bank', label_bn: 'ব্যাংক' },
   { value: 'ngo', label_en: 'NGO', label_bn: 'এনজিও' },
   { value: 'private', label_en: 'Private', label_bn: 'বেসরকারি' },
+  { value: 'Public', label_en: 'Public', label_bn: 'পাবলিক' },
+  { value: 'Multinational', label_en: 'Multinational', label_bn: 'বহুজাতিক' },
 ];
 
 interface SectionProps {

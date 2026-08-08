@@ -107,7 +107,7 @@ export default async function JobDetailPage({ params }: { params: { slug: string
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
       { '@type': 'ListItem', position: 2, name: 'Jobs', item: `${siteUrl}/jobs` },
-      { '@type': 'ListItem', position: 3, name: job.org_type.toUpperCase() + ' Jobs', item: `${siteUrl}/category/${job.category}` },
+      { '@type': 'ListItem', position: 3, name: (job.org_type || 'Organization').toUpperCase() + ' Jobs', item: `${siteUrl}/category/${job.category}` },
       { '@type': 'ListItem', position: 4, name: job.title_en, item: `${siteUrl}/jobs/${params.slug}` },
     ],
   };

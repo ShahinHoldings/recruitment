@@ -127,10 +127,15 @@ export default function JobDetailClient({ job, related }: Props) {
 
   const orgTypeLabel = {
     govt: t('Government', 'সরকারি'),
+    Government: t('Government', 'সরকারি'),
     bank: t('Bank', 'ব্যাংক'),
     ngo: t('NGO', 'এনজিও'),
+    NGO: t('NGO', 'এনজিও'),
     private: t('Private', 'বেসরকারি'),
-  }[job.org_type];
+    Private: t('Private', 'বেসরকারি'),
+    Public: t('Public', 'পাবলিক'),
+    Multinational: t('Multinational', 'বহুজাতিক'),
+  }[job.org_type] || t('Organization', 'প্রতিষ্ঠান');
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
@@ -232,10 +237,10 @@ export default function JobDetailClient({ job, related }: Props) {
               </h2>
               <div className="space-y-4">
                 {[
-                  { icon: GraduationCap, label: t('Education', 'শিক্ষাগত যোগ্যতা'), value: job.requirements.education },
-                  { icon: Briefcase, label: t('Experience', 'অভিজ্ঞতা'), value: job.requirements.experience },
-                  { icon: Clock, label: t('Age Limit', 'বয়সসীমা'), value: job.requirements.age_limit },
-                  ...(job.requirements.gender ? [{ icon: Users, label: t('Gender', 'লিঙ্গ'), value: job.requirements.gender }] : []),
+                  { icon: GraduationCap, label: t('Education', 'শিক্ষাগত যোগ্যতা'), value: job.requirements?.education },
+                  { icon: Briefcase, label: t('Experience', 'অভিজ্ঞতা'), value: job.requirements?.experience },
+                  { icon: Clock, label: t('Age Limit', 'বয়সসীমা'), value: job.requirements?.age_limit },
+                  ...(job.requirements?.gender ? [{ icon: Users, label: t('Gender', 'লিঙ্গ'), value: job.requirements.gender }] : []),
                 ].map((req, i) => {
                   const Icon = req.icon;
                   return (
