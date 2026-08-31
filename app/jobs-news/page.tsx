@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import AdUnit from '@/components/AdUnit';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -274,11 +273,6 @@ export default async function JobsNewsPage() {
                 </section>
               )}
 
-              {/* Ad — between trending and article list */}
-              <div className="py-2">
-                <AdUnit slot="4567890123" format="horizontal" className="min-h-[90px]" />
-              </div>
-
               {/* All Articles Grid */}
               {restPosts.length > 0 && (
                 <section>
@@ -368,9 +362,6 @@ export default async function JobsNewsPage() {
                   </Link>
                 </div>
               </div>
-
-              {/* Sidebar Ad */}
-              <AdUnit slot="1234567890" format="rectangle" style={{ minHeight: '250px' }} />
 
               {/* Categories */}
               {categories.length > 0 && (
