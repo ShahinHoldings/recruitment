@@ -8,7 +8,7 @@ import { useAdmin, AdminProvider } from '@/lib/adminAuth';
 import {
   LayoutDashboard, Briefcase, Newspaper, Building2,
   CreditCard, Users, Settings, LogOut, Menu, X,
-  ChevronRight, Bell, Shield, Star,
+  ChevronRight, Bell, Shield, Star, Mail,
 } from 'lucide-react';
 
 const navItems = [
@@ -19,6 +19,7 @@ const navItems = [
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
   { href: '/admin/subscriptions', label: 'Subscriptions', icon: Star },
+  { href: '/admin/email', label: 'Email Campaigns', icon: Mail },
   { href: '/admin/audit', label: 'Audit Log', icon: Shield },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];

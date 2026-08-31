@@ -1,0 +1,8 @@
+[functions.auto-expire-jobs]
+verify_jwt = true
+
+[functions.send-notification]
+verify_jwt = true
+
+[functions.send-email-campaign]
+verify_jwt = true
