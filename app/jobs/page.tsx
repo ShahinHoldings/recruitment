@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${stats.total_jobs}+ Job Circulars in Bangladesh`,
       description: 'Find government, bank, NGO, and private sector jobs across all 64 districts.',
     },
-    alternates: { canonical: 'https://recruitment.bd/jobs' },
+    alternates: { canonical: '/jobs' },
   };
 }
 

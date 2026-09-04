@@ -16,6 +16,7 @@ export async function generateMetadata() {
       description: `${stats.total_jobs}+ job circulars. Government, Bank, NGO, Private sector jobs.`,
       images: [{ url: `${siteUrl}/og-home.png`, width: 1200, height: 630 }],
     },
+    alternates: { canonical: '/' },
   };
 }
 

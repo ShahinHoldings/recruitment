@@ -41,9 +41,6 @@ export const metadata: Metadata = {
     creator: '@recruitmentbd',
     site: '@recruitmentbd',
   },
-  alternates: {
-    canonical: '/',
-  },
   verification: {
     google: 'google-site-verification-code',
     yandex: 'yandex-verification-code',
