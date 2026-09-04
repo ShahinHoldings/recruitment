@@ -42,8 +42,7 @@ export const metadata: Metadata = {
     site: '@recruitmentbd',
   },
   alternates: {
-    canonical: siteUrl,
-    languages: { 'en-BD': siteUrl, 'bn-BD': `${siteUrl}?lang=bn` },
+    canonical: '/',
   },
   verification: {
     google: 'google-site-verification-code',
