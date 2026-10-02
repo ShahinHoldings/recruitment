@@ -11,7 +11,7 @@ import { Job } from '@/lib/mockData';
 import { BlogPost } from '@/lib/db';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Bell, Users, Building2, MapPin, Briefcase, Star, CircleCheck as CheckCircle, TrendingUp, Award, Zap, ChevronRight, Clock, Newspaper, Eye, Calendar } from 'lucide-react';
+import { ArrowRight, Bell, Users, Building2, MapPin, Briefcase, Search, Star, CircleCheck as CheckCircle, TrendingUp, Award, Zap, ChevronRight, Clock, Newspaper, Eye, Calendar } from 'lucide-react';
 
 const tickerItems = [
   'BPSC 46th BCS Circular 2026',
@@ -363,6 +363,33 @@ export default function HomeClient({ featuredJobs, latestJobs, categories, lates
                 {t('See All Circulars', 'সকল বিজ্ঞপ্তি দেখুন')} <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
+          </div>
+        </section>
+
+        {/* Blue-collar pathway */}
+        <section className="relative overflow-hidden rounded-2xl border border-orange-200 dark:border-orange-900/50 bg-gradient-to-br from-orange-50 via-white to-green-50 dark:from-orange-950/20 dark:via-gray-900 dark:to-green-950/20 p-6 sm:p-8 lg:p-10">
+          <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-[#F42A41]/10 pointer-events-none" />
+          <div className="absolute -left-12 -bottom-20 w-48 h-48 rounded-full bg-[#006A4E]/10 pointer-events-none" />
+          <div className="relative grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#F42A41]/10 text-[#F42A41] px-3 py-1.5 text-xs font-bold uppercase tracking-wider mb-4">
+                <Briefcase className="w-3.5 h-3.5" /> {t('Work with your skills', 'দক্ষতা দিয়ে কাজ খুঁজুন')}
+              </div>
+              <h2 className={`text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-3 ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                {t('No long CV? No problem.', 'লম্বা সিভি নেই? সমস্যা নেই।')}
+              </h2>
+              <p className={`text-gray-600 dark:text-gray-300 text-sm sm:text-base leading-relaxed max-w-xl ${lang === 'bn' ? 'font-bengali' : ''}`}>
+                {t('Create a simple worker profile with your practical skills, experience, location, and availability. Find opportunities for security, cleaning, plumbing, electrical, driving, machine operation, RMG, factory, and industrial work.', 'আপনার ব্যবহারিক দক্ষতা, অভিজ্ঞতা, অবস্থান ও কাজের সময় দিয়ে সহজ প্রোফাইল তৈরি করুন। নিরাপত্তা, ক্লিনিং, প্লাম্বিং, ইলেকট্রিক, ড্রাইভিং, মেশিন অপারেশন, গার্মেন্টস, কারখানা ও শিল্প খাতে কাজ খুঁজুন।')}
+              </p>
+              <div className="flex flex-wrap gap-2 mt-5">
+                {['Security', 'Cleaner', 'Plumber', 'Electrician', 'Operator', 'RMG & Factory'].map(label => <span key={label} className="rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">{label}</span>)}
+              </div>
+            </div>
+            <div className="bg-white/85 dark:bg-gray-900/85 rounded-2xl border border-white dark:border-gray-700 p-5 sm:p-6 shadow-sm">
+              <div className="flex items-start gap-3 mb-5"><div className="w-10 h-10 rounded-xl bg-[#006A4E]/10 text-[#006A4E] flex items-center justify-center shrink-0"><Users className="w-5 h-5" /></div><div><h3 className="font-bold text-gray-900 dark:text-white">{t('Two simple ways to get started', 'শুরু করার দুটি সহজ উপায়')}</h3><p className="text-xs text-gray-500 mt-1">{t('Built for workers and employers', 'কর্মী ও নিয়োগকর্তাদের জন্য তৈরি')}</p></div></div>
+              <div className="space-y-3 mb-5"><div className="flex gap-3"><span className="w-6 h-6 rounded-full bg-[#006A4E] text-white text-xs font-bold flex items-center justify-center shrink-0">1</span><p className="text-sm text-gray-700 dark:text-gray-300">{t('Job seekers: build a lightweight profile in minutes.', 'চাকরিপ্রার্থী: কয়েক মিনিটে সহজ প্রোফাইল তৈরি করুন।')}</p></div><div className="flex gap-3"><span className="w-6 h-6 rounded-full bg-[#F42A41] text-white text-xs font-bold flex items-center justify-center shrink-0">2</span><p className="text-sm text-gray-700 dark:text-gray-300">{t('Employers: search practical workers by skill and location.', 'নিয়োগকর্তা: দক্ষতা ও অবস্থান অনুযায়ী কর্মী খুঁজুন।')}</p></div></div>
+              <div className="flex flex-col sm:flex-row gap-3"><Link href="/register" className="flex-1"><Button className="w-full bg-[#006A4E] hover:bg-[#005040] text-white border-0 gap-2"><Users className="w-4 h-4" /> {t('Create Profile', 'প্রোফাইল তৈরি করুন')}</Button></Link><Link href="/employer/blue-collar" className="flex-1"><Button variant="outline" className="w-full border-[#F42A41] text-[#F42A41] hover:bg-red-50 gap-2"><Search className="w-4 h-4" /> {t('For Employers', 'নিয়োগকর্তাদের জন্য')}</Button></Link></div>
+            </div>
           </div>
         </section>
 
