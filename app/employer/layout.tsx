@@ -14,6 +14,7 @@ const navItems = [
   { href: '/employer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/employer/profile', label: 'Company Profile', icon: Building2 },
   { href: '/employer/jobs', label: 'Manage Jobs', icon: Briefcase },
+  { href: '/employer/blue-collar', label: 'Blue-collar Workers', icon: Users },
   { href: '/employer/post-job', label: 'Post a Job', icon: Plus },
   { href: '/employer/settings', label: 'Settings', icon: Settings },
 ];

@@ -23,6 +23,15 @@ export interface ProfileData {
   preferred_category: string;
   account_type: string;
   cv_url: string;
+  blue_collar_profile: boolean;
+  blue_collar_categories: string[];
+  blue_collar_skills: string[];
+  blue_collar_experience_years: number;
+  blue_collar_experience_summary: string;
+  blue_collar_previous_company: string;
+  blue_collar_preferred_location: string;
+  blue_collar_availability: string;
+  blue_collar_visibility: 'hidden' | 'employers_only' | 'public';
 }
 
 export interface Education {

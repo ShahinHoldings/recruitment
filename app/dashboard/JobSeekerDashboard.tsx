@@ -342,6 +342,9 @@ export default function JobSeekerDashboard({ userId, userEmail, isAdmin }: Props
                 className="w-full gap-1.5 text-xs border-[#006A4E]/30 text-[#006A4E] hover:bg-[#006A4E]/5 hover:border-[#006A4E]">
                 <Edit className="w-3 h-3" /> Build My CV
               </Button>
+              <Link href="/blue-collar/profile" className="mt-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#F42A41] hover:underline">
+                <Briefcase className="w-3 h-3" /> {profile?.blue_collar_profile ? 'Edit blue-collar profile' : 'Create blue-collar profile'}
+              </Link>
             </div>
 
             {/* Nav */}
