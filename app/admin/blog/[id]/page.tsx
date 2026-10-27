@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import RichTextEditor from '@/components/admin/RichTextEditor';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { ChevronLeft, Save, Loader as Loader2, Trash2, Eye, EyeOff, Upload, Search, Globe, Tag, Info, X, Image as ImageIcon, FileText, Link2 } from 'lucide-react';
 
 function slugify(str: string) {
@@ -128,7 +129,7 @@ export default function EditBlogPostPage() {
       updated_at: new Date().toISOString(),
     };
     const { error: err } = await supabase.from('blog_posts').update(payload).eq('id', id);
-    if (err) { setError(err.message); setSaving(false); return; }
+    if (err) { setError('Could not save the post. Please try again.'); setSaving(false); return; }
     router.push('/admin/blog');
   };
 
@@ -211,7 +212,7 @@ export default function EditBlogPostPage() {
           )}
           <div
             className="mt-6 prose prose-sm max-w-none text-gray-700 dark:text-gray-300"
-            dangerouslySetInnerHTML={{ __html: form.content || '' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(form.content) || '' }}
           />
         </div>
       ) : (

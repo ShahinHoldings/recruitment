@@ -102,7 +102,7 @@ export default function JobDetailClient({ job, related }: Props) {
   const handleExternalApply = () => {
     if (!userId) { router.push('/login'); return; }
     if (job.apply_url) {
-      window.open(job.apply_url, '_blank');
+      window.open(job.apply_url, '_blank', 'noopener,noreferrer');
     }
   };
 

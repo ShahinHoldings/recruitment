@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     const { error: err } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     setLoading(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError('If that email is registered, an OTP has been sent.'); return; }
     setStep('otp');
   };
 
@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     const { error: err } = await supabase.auth.updateUser({ password });
     setLoading(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError('Could not update your password. Please try again.'); return; }
     setStep('done');
   };
 

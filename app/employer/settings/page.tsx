@@ -70,7 +70,7 @@ export default function EmployerSettingsPage() {
     try {
       setPasswordLoading(true);
       const { error } = await supabase.auth.updateUser({ password: newPassword });
-      if (error) { setPasswordMessage({ type: 'error', text: error.message }); }
+      if (error) { setPasswordMessage({ type: 'error', text: 'Could not update your password. Please try again.' }); }
       else { setPasswordMessage({ type: 'success', text: 'Password updated successfully!' }); setNewPassword(''); setConfirmPassword(''); }
     } catch { setPasswordMessage({ type: 'error', text: 'An unexpected error occurred.' }); }
     finally { setPasswordLoading(false); }

@@ -55,7 +55,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
+    if (error) return { error: 'Invalid email or password.' };
     const { data: adminData } = await supabase
       .from('admin_users')
       .select('role')

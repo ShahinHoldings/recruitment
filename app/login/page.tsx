@@ -34,7 +34,7 @@ export default function LoginPage() {
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/dashboard` },
     });
-    if (err) { setError(err.message); setOauthLoading(false); }
+    if (err) { setError(t('Could not sign in with Google. Please try again.', 'গুগল দিয়ে লগইন করা যায়নি। আবার চেষ্টা করুন।')); setOauthLoading(false); }
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -43,7 +43,7 @@ export default function LoginPage() {
     if (!email || !password) { setError(t('Please enter email and password.', 'ইমেইল ও পাসওয়ার্ড দিন।')); return; }
     setLoading(true);
     const { data, error: err } = await supabase.auth.signInWithPassword({ email, password });
-    if (err) { setLoading(false); setError(err.message); return; }
+    if (err) { setLoading(false); setError(t('Invalid email or password.', 'ইমেইল বা পাসওয়ার্ড ভুল।')); return; }
     const { data: adminRow } = await supabase.from('admin_users').select('role').eq('user_id', data.user.id).maybeSingle();
     setLoading(false);
     router.push(adminRow ? '/admin' : '/dashboard');
@@ -56,7 +56,7 @@ export default function LoginPage() {
     const fullPhone = `+880${phone.replace(/^0/, '')}`;
     const { error: err } = await supabase.auth.signInWithOtp({ phone: fullPhone });
     setLoading(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError(t('Could not send OTP. Please try again.', 'ওটিপি পাঠানো যায়নি। আবার চেষ্টা করুন।')); return; }
     setOtpSent(true);
   };
 
@@ -67,7 +67,7 @@ export default function LoginPage() {
     const fullPhone = `+880${phone.replace(/^0/, '')}`;
     const { error: err } = await supabase.auth.verifyOtp({ phone: fullPhone, token: otp, type: 'sms' });
     setLoading(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError(t('Invalid or expired OTP. Please try again.', 'ওটিপি ভুল বা মেয়াদোত্তীর্ণ। আবার চেষ্টা করুন।')); return; }
     router.push('/dashboard');
   };
 

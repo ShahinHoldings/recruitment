@@ -230,7 +230,7 @@ export default function JobSeekerDashboard({ userId, userEmail, isAdmin }: Props
     setChangingPassword(true);
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     setChangingPassword(false);
-    if (error) { setPwError(error.message); return; }
+    if (error) { setPwError('Could not update your password. Please try again.'); return; }
     setPwSaved(true);
     setNewPassword(''); setConfirmPassword('');
     setTimeout(() => setPwSaved(false), 3000);

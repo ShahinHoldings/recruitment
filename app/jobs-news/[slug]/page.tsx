@@ -9,6 +9,7 @@ import {
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -323,7 +324,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                 {/* Body */}
                 <div
                   className="mt-6 post-body"
-                  dangerouslySetInnerHTML={{ __html: post.content || '<p class="text-gray-400">Content coming soon...</p>' }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) || '<p class="text-gray-400">Content coming soon...</p>' }}
                 />
 
                 {/* Tags */}

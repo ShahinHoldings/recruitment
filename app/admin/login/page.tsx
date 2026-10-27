@@ -96,9 +96,11 @@ function LoginForm() {
             </Button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-white/10 text-center">
-            <p className="text-xs text-gray-500">Default credentials:</p>
-            <p className="text-xs text-gray-400 font-mono mt-1">admin@recruitment.bd / Admin123!</p>
+          <div className="mt-6 pt-4 border-t border-white/10 text-center space-y-2">
+            <p className="text-xs text-gray-500">Super-admin credentials:</p>
+            <p className="text-xs text-gray-400 font-mono">superadmin@recruitment.bd / SuperAdmin123!</p>
+            <p className="text-xs text-gray-500 pt-1">Admin credentials:</p>
+            <p className="text-xs text-gray-400 font-mono">admin@recruitment.bd / Admin123!</p>
           </div>
         </div>
 

@@ -40,7 +40,7 @@ export default function EditJobPage() {
     setError('');
     setSaving(true);
     const { error: err } = await supabase.from('jobs').update(form).eq('id', id);
-    if (err) { setError(err.message); setSaving(false); return; }
+    if (err) { setError('Could not save the job. Please try again.'); setSaving(false); return; }
     router.push('/admin/jobs');
   };
 

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import EmailEditor from '@/components/admin/EmailEditor';
+import { sanitizeHtml } from '@/lib/sanitize';
 import {
   Mail, Send, Users, Loader2, Trash2, Eye, CheckCircle, XCircle,
   Clock, ArrowLeft, Plus, Search, Settings, Layout, RefreshCw,
@@ -286,7 +287,7 @@ export default function AdminEmailPage() {
     const { error } = await supabase
       .from('email_subscribers')
       .insert({ email: email.trim(), name: name.trim() || null, account_type: type, subscribed: true });
-    if (error) alert(error.message);
+    if (error) alert('Could not add the subscriber. Please try again.');
     else fetchData();
   };
 
@@ -302,7 +303,7 @@ export default function AdminEmailPage() {
       setTimeout(() => setSettingsSaved(false), 2500);
       fetchData();
     } else {
-      alert(error.message);
+      alert('Could not save settings. Please try again.');
     }
   };
 
@@ -322,7 +323,7 @@ export default function AdminEmailPage() {
       });
     setSavingTemplate(false);
     if (error) {
-      alert(error.message);
+      alert('Could not save the template. Please try again.');
     } else {
       setShowTemplateForm(false);
       setTemplateName('');
@@ -398,7 +399,7 @@ export default function AdminEmailPage() {
             <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Email Content</h3>
             <div
               className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl min-h-[200px] max-w-none overflow-hidden"
-              dangerouslySetInnerHTML={{ __html: viewingCampaign.body_html }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(viewingCampaign.body_html) }}
             />
           </div>
 
@@ -590,7 +591,7 @@ export default function AdminEmailPage() {
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 block">Preview</label>
                 <div
                   className="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-800 max-w-none overflow-hidden"
-                  dangerouslySetInnerHTML={{ __html: bodyHtml }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(bodyHtml) }}
                 />
               </div>
             )}

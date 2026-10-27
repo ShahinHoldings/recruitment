@@ -59,7 +59,7 @@ export default function NewJobPage() {
       view_count: 0,
       slug: form.slug || slugify(form.title_en),
     });
-    if (err) { setError(err.message); setSaving(false); return; }
+    if (err) { setError('Could not create the job. Please try again.'); setSaving(false); return; }
     router.push('/admin/jobs');
   };
 

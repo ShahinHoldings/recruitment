@@ -1,0 +1,25 @@
+{
+  "projectId": "67594368",
+  "functions": {
+    "auto-expire-jobs": {
+      "hasChanged": false,
+      "hash": "346e1d6b278cb317b0f162344eadac68eada6cf42dd6711eac11f82e545b9713"
+    },
+    "send-email-campaign": {
+      "hasChanged": false,
+      "hash": "bffb92d135ed9eef80133ab5dfd526d8fb7baef632bf53514d009ddc5b3f5747"
+    },
+    "send-notification": {
+      "hasChanged": false,
+      "hash": "3ad90b04f6475f45c824a1686b8f4882712b74c3ac86ba8c15968a0edd4ff753"
+    },
+    "subscribe": {
+      "hasChanged": false,
+      "hash": "5713693012cfc7c19d30ccfcadb13870b0eaa3020c62803972bd2896f9ca1a8e"
+    },
+    "setup-admin": {
+      "hasChanged": false,
+      "hash": "603a5f069d8860855b10462edfaa475efe6826c891d6c5d0b735b418911e8a6c"
+    }
+  }
+}

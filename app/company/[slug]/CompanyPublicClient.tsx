@@ -188,11 +188,11 @@ export default function CompanyPublicPage() {
                 {/* Social share */}
                 <div className="flex gap-2 mt-4">
                   <Button variant="outline" size="sm" className="gap-1.5 text-xs"
-                    onClick={() => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank')}>
+                    onClick={() => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank', 'noopener,noreferrer')}>
                     <Share2 className="w-3.5 h-3.5" /> LinkedIn
                   </Button>
                   <Button variant="outline" size="sm" className="gap-1.5 text-xs"
-                    onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank')}>
+                    onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank', 'noopener,noreferrer')}>
                     <Share2 className="w-3.5 h-3.5" /> Facebook
                   </Button>
                 </div>

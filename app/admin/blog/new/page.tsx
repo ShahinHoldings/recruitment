@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import RichTextEditor from '@/components/admin/RichTextEditor';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { ChevronLeft, Save, Loader as Loader2, Eye, EyeOff, Upload, Search, Globe, Tag, Info, X, Image as ImageIcon, FileText, Link2, ExternalLink } from 'lucide-react';
 
 function slugify(str: string) {
@@ -127,7 +128,7 @@ export default function NewBlogPostPage() {
       view_count: 0,
       published_at: form.status === 'published' ? new Date().toISOString() : null,
     });
-    if (err) { setError(err.message); setSaving(false); return; }
+    if (err) { setError('Could not create the post. Please try again.'); setSaving(false); return; }
     router.push('/admin/blog');
   };
 
@@ -187,7 +188,7 @@ export default function NewBlogPostPage() {
           )}
           <div
             className="mt-6 prose prose-sm max-w-none text-gray-700 dark:text-gray-300"
-            dangerouslySetInnerHTML={{ __html: form.content || '<p class="text-gray-400">No content yet...</p>' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(form.content) || '<p class="text-gray-400">No content yet...</p>' }}
           />
         </div>
       ) : (

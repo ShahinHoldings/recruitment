@@ -53,7 +53,7 @@ export default function PersonalInfoSection({ profile, email, userId, onSaved }:
       profile_photo_url: form.profile_photo_url,
     }).eq('id', userId);
     setSaving(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError('Could not save your profile. Please try again.'); return; }
     onSaved(form);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);

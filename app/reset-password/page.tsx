@@ -48,7 +48,7 @@ export default function ResetPasswordPage() {
     setLoading(true);
     const { error: err } = await supabase.auth.updateUser({ password });
     setLoading(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError('Could not update your password. Please try again.'); return; }
     setDone(true);
     setTimeout(() => router.push('/login'), 3000);
   };

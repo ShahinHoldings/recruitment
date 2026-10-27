@@ -44,7 +44,7 @@ export default function RegisterPage() {
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/dashboard`, queryParams: { access_type: 'offline', prompt: 'consent' } },
     });
-    if (err) { setError(err.message); setOauthLoading(false); }
+    if (err) { setError(t('Could not sign up with Google. Please try again.', 'গুগল দিয়ে নিবন্ধন করা যায়নি। আবার চেষ্টা করুন।')); setOauthLoading(false); }
   };
 
   const seekerSteps = [
@@ -81,7 +81,7 @@ export default function RegisterPage() {
       email: form.email, password: form.password,
       options: { data: { full_name: form.name, account_type: accountType } },
     });
-    if (signUpErr) { setError(signUpErr.message); setLoading(false); return; }
+    if (signUpErr) { setError(t('Could not create your account. Please try again.', 'অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।')); setLoading(false); return; }
     if (signUpData.user) {
       const profileData: Record<string, unknown> = { id: signUpData.user.id, full_name: form.name, phone: form.phone, account_type: accountType };
       if (accountType === 'jobseeker') { profileData.district = form.district; profileData.education = form.education; profileData.preferred_category = form.category; }
