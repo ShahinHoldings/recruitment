@@ -4,7 +4,8 @@ import Footer from '@/components/Footer';
 import DisclaimerClient from './DisclaimerClient';
 
 export const metadata: Metadata = {
-  title: 'Disclaimer | recruitment.bd',
+  alternates: { canonical: '/disclaimer' },
+  title: 'Disclaimer',
   description: 'Disclaimer and liability information for recruitment.bd job portal. Read important information about job listings accuracy and user responsibilities.',
 };
 

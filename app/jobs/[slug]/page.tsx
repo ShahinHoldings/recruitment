@@ -1,138 +1,106 @@
-import { fetchJobBySlug, fetchRelatedJobs, fetchAllSlugs } from '@/lib/db';
-import JobDetailClient from './JobDetailClient';
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { fetchJobBySlug, fetchRelatedJobs, fetchAllSlugs } from '@/lib/db';
+import { isJobClosed } from '@/lib/jobDeadline';
+import { categories } from '@/lib/mockData';
+import { serializeJsonLd, siteImage, siteUrl } from '@/lib/seo';
+import JobDetailClient from './JobDetailClient';
 
-const siteUrl = 'https://recruitment.bd';
+export const revalidate = 900;
 
-export const revalidate = 3600;
-export const dynamicParams = true;
+const getJob = cache(fetchJobBySlug);
+const employmentTypes: Record<string, string> = {
+  'full-time': 'FULL_TIME',
+  'part-time': 'PART_TIME',
+  contract: 'CONTRACTOR',
+  freelance: 'CONTRACTOR',
+  internship: 'INTERN',
+};
 
 export async function generateStaticParams() {
   const slugs = await fetchAllSlugs();
-  return slugs.map((slug) => ({ slug }));
+  return slugs.map(slug => ({ slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const job = await fetchJobBySlug(params.slug);
-  if (!job) return { title: 'Job Not Found', description: 'This job listing does not exist or has been removed.' };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const job = await getJob(slug);
+  if (!job) return { title: 'Job Not Found', robots: { index: false } };
 
-  const salaryStr = job.salary_min && job.salary_max
-    ? `৳${job.salary_min.toLocaleString()}–৳${job.salary_max.toLocaleString()}/month`
-    : 'Negotiable';
-  const deadlineStr = job.deadline
-    ? new Date(job.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-    : 'See details';
-  const vacancyStr = job.vacancies > 0 ? `${job.vacancies} vacancies` : '';
-
-  const title = `${job.title_en} – ${job.org_name} | ${salaryStr} | Apply by ${deadlineStr} | recruitment.bd`;
-  const description = `${job.org_name} is recruiting ${vacancyStr ? vacancyStr + ' for' : 'for'} ${job.title_en}. ${job.location ? 'Location: ' + job.location + '.' : ''} Salary: ${salaryStr}. Application deadline: ${deadlineStr}. ${job.description?.slice(0, 100) || ''}`.trim();
+  const title = `${job.title_en} at ${job.org_name}`;
+  const summary = job.description?.replace(/\s+/g, ' ').trim();
+  const description = summary?.slice(0, 155) ||
+    `View the ${job.title_en} job circular from ${job.org_name}${job.location ? ` in ${job.location}` : ''}.`;
+  const path = `/jobs/${job.slug}`;
 
   return {
     title,
     description,
-    keywords: [job.title_en, job.org_name, job.category, job.location, 'job circular 2026', 'Bangladesh jobs'].filter(Boolean).join(', '),
-    openGraph: {
-      title: `${job.title_en} — ${job.org_name} | recruitment.bd`,
-      description,
-      type: 'article',
-      publishedTime: job.posted_date,
-      authors: [job.org_name],
-      images: [{ url: `${siteUrl}/og-job.png`, width: 1200, height: 630, alt: job.title_en }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${job.title_en} at ${job.org_name}`,
-      description,
-    },
-    alternates: { canonical: `${siteUrl}/jobs/${params.slug}` },
+    alternates: { canonical: path },
+    openGraph: { title, description, url: path, images: [siteImage] },
+    twitter: { card: 'summary', title, description, images: [siteImage.url] },
   };
 }
 
-export default async function JobDetailPage({ params }: { params: { slug: string } }) {
-  const job = await fetchJobBySlug(params.slug);
+export default async function JobDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const job = await getJob(slug);
   if (!job) notFound();
   const related = await fetchRelatedJobs(job.category, job.id, 5);
-
-  const salaryStr = job.salary_min && job.salary_max
-    ? `৳${job.salary_min.toLocaleString()} – ৳${job.salary_max.toLocaleString()}`
-    : 'Negotiable';
+  const category = categories.find(item => item.slug === job.category);
+  const url = `${siteUrl}/jobs/${job.slug}`;
+  const closed = isJobClosed(job.deadline);
+  const employmentType = employmentTypes[job.job_type ?? ''];
 
   const jobSchema = {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
     title: job.title_en,
-    alternateName: job.title_bn,
     description: job.description,
-    identifier: { '@type': 'PropertyValue', name: 'Job ID', value: job.slug },
+    identifier: { '@type': 'PropertyValue', name: job.org_name, value: job.id },
     datePosted: job.posted_date,
-    validThrough: job.deadline,
-    employmentType: 'FULL_TIME',
+    validThrough: `${job.deadline}T23:59:59+06:00`,
+    employmentType,
     hiringOrganization: {
       '@type': 'Organization',
       name: job.org_name,
-      alternateName: job.org_name_bn,
-      sameAs: siteUrl,
     },
     jobLocation: {
       '@type': 'Place',
       address: {
         '@type': 'PostalAddress',
-        addressLocality: job.location || 'Bangladesh',
+        addressLocality: job.location,
         addressCountry: 'BD',
       },
     },
-    ...(job.salary_min && job.salary_max ? {
-      baseSalary: {
-        '@type': 'MonetaryAmount',
-        currency: 'BDT',
-        value: {
-          '@type': 'QuantitativeValue',
-          minValue: job.salary_min,
-          maxValue: job.salary_max,
-          unitText: 'MONTH',
-        },
-      },
-    } : {}),
-    totalJobOpenings: job.vacancies,
-    applicantLocationRequirements: { '@type': 'Country', name: 'Bangladesh' },
-    industry: job.category,
-    url: `${siteUrl}/jobs/${params.slug}`,
-    educationRequirements: job.requirements?.education,
-    experienceRequirements: job.requirements?.experience,
+    totalJobOpenings: job.vacancies > 0 ? job.vacancies : undefined,
+    url,
   };
 
+  const items = [
+    { name: 'Home', item: siteUrl },
+    { name: 'Jobs', item: `${siteUrl}/jobs` },
+    ...(category ? [{ name: category.name_en, item: `${siteUrl}/category/${category.slug}` }] : []),
+    { name: job.title_en, item: url },
+  ];
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
-      { '@type': 'ListItem', position: 2, name: 'Jobs', item: `${siteUrl}/jobs` },
-      { '@type': 'ListItem', position: 3, name: (job.org_type || 'Organization').toUpperCase() + ' Jobs', item: `${siteUrl}/category/${job.category}` },
-      { '@type': 'ListItem', position: 4, name: job.title_en, item: `${siteUrl}/jobs/${params.slug}` },
-    ],
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      ...item,
+    })),
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      {/* SSR key-info table — visible to crawlers & AI bots even without JS */}
-      <div className="sr-only" aria-hidden="true">
-        <table>
-          <caption>Job Summary: {job.title_en}</caption>
-          <tbody>
-            <tr><th>Post Name</th><td>{job.title_en}</td></tr>
-            <tr><th>Organization</th><td>{job.org_name}</td></tr>
-            <tr><th>Vacancies</th><td>{job.vacancies}</td></tr>
-            <tr><th>Salary Range</th><td>{salaryStr}</td></tr>
-            <tr><th>Application Deadline</th><td>{job.deadline}</td></tr>
-            <tr><th>Job Location</th><td>{job.location || 'Bangladesh'}</td></tr>
-            <tr><th>Employment Type</th><td>Full-time</td></tr>
-            <tr><th>Category</th><td>{job.category}</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <JobDetailClient job={job} related={related} />
+      {!closed && job.description?.trim() && job.location?.trim() && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jobSchema) }} />
+      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
+      <JobDetailClient job={job} related={related} initiallyClosed={closed} />
     </>
   );
 }

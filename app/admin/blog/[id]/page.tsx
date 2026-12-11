@@ -575,7 +575,7 @@ export default function EditBlogPostPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-0.5 text-blue-400">→</span>
-                      <span><strong>Content structure:</strong> Use H2/H3 headings like "Eligibility", "How to Apply", "Important Dates".</span>
+                      <span><strong>Content structure:</strong> Use H2/H3 headings like &quot;Eligibility&quot;, &quot;How to Apply&quot;, &quot;Important Dates&quot;.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-0.5 text-blue-400">→</span>

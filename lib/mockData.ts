@@ -1,3 +1,5 @@
+import { isJobClosed, jobDeadlineEnd, todayInBangladesh } from './jobDeadline';
+
 export interface Job {
   id: string;
   slug: string;
@@ -24,6 +26,8 @@ export interface Job {
   is_featured: boolean;
   logo_color: string;
   logo_initials: string;
+  job_type?: string;
+  show_salary?: boolean;
   apply_method?: 'internal' | 'external' | 'email';
   apply_url?: string;
   apply_email?: string;
@@ -598,10 +602,8 @@ export const districts = [
 ];
 
 export function getDaysUntilDeadline(deadline: string): number {
-  const today = new Date();
-  const deadlineDate = new Date(deadline);
-  const diffTime = deadlineDate.getTime() - today.getTime();
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  if (isJobClosed(deadline)) return -1;
+  return Math.round((jobDeadlineEnd(deadline) - jobDeadlineEnd(todayInBangladesh())) / 86_400_000);
 }
 
 export function getDeadlineBadgeColor(deadline: string): 'red' | 'yellow' | 'green' {

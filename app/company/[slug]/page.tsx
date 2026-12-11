@@ -1,41 +1,51 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
-import CompanyPublicClient from './CompanyPublicClient';
+import { notFound } from 'next/navigation';
+import CompanyPublicClient, { type Company } from './CompanyPublicClient';
 import { supabase } from '@/lib/supabase';
+import { siteImage } from '@/lib/seo';
 
-type CompanyMetadata = {
-  name: string;
-  tagline: string | null;
-  description: string | null;
-  logo_url: string | null;
-};
+export const revalidate = 900;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Promise<Metadata> {
+const getCompany = cache(async (slug: string) => {
   const { data } = await supabase
     .from('companies')
-    .select('name,tagline,description,logo_url')
-    .eq('slug', params.slug)
-    .maybeSingle<CompanyMetadata>();
+    .select('id,name,slug,logo_url,tagline,description,industry,type,size,founded_year,location_district,location_division,website,linkedin_url,facebook_url,is_verified,culture_tags')
+    .eq('slug', slug)
+    .maybeSingle<Company>();
+  return data;
+});
 
-  const title = data?.name ? `${data.name} – Company Profile` : 'Company Profile';
-  const description = data?.description || data?.tagline || `View ${data?.name || 'company'} details and open job opportunities on recruitment.bd.`;
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const company = await getCompany(slug);
+  if (!company) return { title: 'Company Not Found', robots: { index: false } };
+
+  const title = `${company.name} – Company Profile`;
+  const description = (company.tagline || company.description ||
+    `View ${company.name} details and open job opportunities on recruitment.bd.`).slice(0, 155);
+  const path = `/company/${company.slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: `/company/${params.slug}` },
+    alternates: { canonical: path },
     openGraph: {
       title,
       description,
+      url: path,
       type: 'profile',
-      ...(data?.logo_url ? { images: [{ url: data.logo_url, alt: data.name }] } : {}),
+      images: company.logo_url ? [{ url: company.logo_url, alt: company.name }] : [siteImage],
     },
   };
 }
 
-export default function CompanyPage({ params }: { params: { slug: string } }) {
-  return <CompanyPublicClient />;
+export default async function CompanyPage({ params }: Props) {
+  const { slug } = await params;
+  const company = await getCompany(slug);
+  if (!company) notFound();
+
+  return <CompanyPublicClient key={company.id} company={company} />;
 }

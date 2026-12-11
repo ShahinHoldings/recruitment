@@ -10,6 +10,7 @@ import OrgLogo from '@/components/OrgLogo';
 import DeadlineTimer from '@/components/DeadlineTimer';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Job, formatTaka } from '@/lib/mockData';
+import { isJobClosed } from '@/lib/jobDeadline';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { MapPin, Users, Briefcase, GraduationCap, Clock, Share2, Bookmark, BookmarkCheck, Download, ChevronRight, Facebook, MessageCircle, Link2, DollarSign, CircleCheck as CheckCircle, Loader as Loader2, LogIn, CircleAlert as AlertCircle } from 'lucide-react';
@@ -17,9 +18,10 @@ import { MapPin, Users, Briefcase, GraduationCap, Clock, Share2, Bookmark, Bookm
 interface Props {
   job: Job;
   related: Job[];
+  initiallyClosed: boolean;
 }
 
-export default function JobDetailClient({ job, related }: Props) {
+export default function JobDetailClient({ job, related, initiallyClosed }: Props) {
   const { lang, t } = useLanguage();
   const router = useRouter();
 
@@ -29,10 +31,19 @@ export default function JobDetailClient({ job, related }: Props) {
   const [hasApplied, setHasApplied] = useState(false);
   const [savingJob, setSavingJob] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [closed, setClosed] = useState(initiallyClosed);
+  const [applyError, setApplyError] = useState('');
   const [applyMsg, setApplyMsg] = useState('');
   const [showApplyForm, setShowApplyForm] = useState(false);
   const [coverLetter, setCoverLetter] = useState('');
   const [screeningAnswers, setScreeningAnswers] = useState<string[]>([]);
+
+  useEffect(() => {
+    const checkDeadline = () => setClosed(isJobClosed(job.deadline));
+    checkDeadline();
+    const timer = setInterval(checkDeadline, 1000);
+    return () => clearInterval(timer);
+  }, [job.deadline]);
 
   useEffect(() => {
     const loadState = async () => {
@@ -76,8 +87,10 @@ export default function JobDetailClient({ job, related }: Props) {
 
   const handleApply = async () => {
     if (!userId) { router.push('/login'); return; }
-    if (hasApplied) return;
-    if (job.screening_questions && job.screening_questions.length > 0 && screeningAnswers.length < job.screening_questions.length) {
+    if (hasApplied || applying || isJobClosed(job.deadline)) return;
+    setApplyError('');
+    if (job.screening_questions?.some((_, index) => !screeningAnswers[index]?.trim())) {
+      setApplyError(t('Answer every screening question before submitting.', 'জমা দেওয়ার আগে সব স্ক্রীনিং প্রশ্নের উত্তর দিন।'));
       return;
     }
     setApplying(true);
@@ -92,7 +105,9 @@ export default function JobDetailClient({ job, related }: Props) {
     }
     const { error } = await supabase.from('job_applications').insert(insertData);
     setApplying(false);
-    if (!error) {
+    if (error) {
+      setApplyError(t('Your application could not be submitted. Please try again.', 'আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।'));
+    } else {
       setHasApplied(true);
       setShowApplyForm(false);
       setApplyMsg(t('Application submitted! Check your dashboard for status updates.', 'আবেদন জমা দেওয়া হয়েছে! স্ট্যাটাস আপডেটের জন্য ড্যাশবোর্ড চেক করুন।'));
@@ -101,14 +116,14 @@ export default function JobDetailClient({ job, related }: Props) {
 
   const handleExternalApply = () => {
     if (!userId) { router.push('/login'); return; }
-    if (job.apply_url) {
+    if (!isJobClosed(job.deadline) && job.apply_url) {
       window.open(job.apply_url, '_blank', 'noopener,noreferrer');
     }
   };
 
   const handleEmailApply = () => {
     if (!userId) { router.push('/login'); return; }
-    if (job.apply_email) {
+    if (!isJobClosed(job.deadline) && job.apply_email) {
       window.location.href = `mailto:${job.apply_email}`;
     }
   };
@@ -190,7 +205,7 @@ export default function JobDetailClient({ job, related }: Props) {
                       { label: t('Post Name', 'পদের নাম'), value: lang === 'en' ? job.title_en : job.title_bn },
                       { label: t('Organization', 'প্রতিষ্ঠান'), value: lang === 'en' ? job.org_name : job.org_name_bn },
                       { label: t('Vacancies', 'পদ সংখ্যা'), value: String(job.vacancies) },
-                      { label: t('Salary', 'বেতন'), value: `${formatTaka(job.salary_min)} – ${formatTaka(job.salary_max)}` },
+                      { label: t('Salary', 'বেতন'), value: job.show_salary === false ? t('Undisclosed', 'অপ্রকাশিত') : `${formatTaka(job.salary_min)} – ${formatTaka(job.salary_max)}` },
                       { label: t('Location', 'অবস্থান'), value: job.location },
                       { label: t('Employment Type', 'চাকরির ধরন'), value: t('Full-time', 'পূর্ণকালীন') },
                       { label: t('Application Deadline', 'আবেদনের শেষ তারিখ'), value: new Date(job.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) },
@@ -316,7 +331,7 @@ export default function JobDetailClient({ job, related }: Props) {
               )}
 
               {/* Application Form */}
-              {showApplyForm && !hasApplied && userId && job.apply_method !== 'external' && job.apply_method !== 'email' && (
+              {!closed && showApplyForm && !hasApplied && userId && job.apply_method !== 'external' && job.apply_method !== 'email' && (
                 <div className="mb-4 border border-gray-200 dark:border-gray-700 rounded-xl p-4 space-y-4">
                   <h3 className={`font-semibold text-gray-900 dark:text-white ${lang === 'bn' ? 'font-bengali' : ''}`}>
                     {t('Complete Your Application', 'আপনার আবেদন সম্পন্ন করুন')}
@@ -357,6 +372,7 @@ export default function JobDetailClient({ job, related }: Props) {
                       className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#006A4E] focus:border-[#006A4E]"
                     />
                   </div>
+                  {applyError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{applyError}</p>}
                   <div className="flex gap-3">
                     <Button onClick={handleApply} disabled={applying} className="bg-[#006A4E] hover:bg-[#005040] text-white border-0 gap-2">
                       {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
@@ -375,6 +391,8 @@ export default function JobDetailClient({ job, related }: Props) {
                     <CheckCircle className="w-4 h-4" />
                     {t('Applied', 'আবেদন করা হয়েছে')}
                   </Button>
+                ) : closed ? (
+                  <Button disabled>{t('Applications Closed', 'আবেদন বন্ধ')}</Button>
                 ) : job.apply_method === 'external' && job.apply_url ? (
                   userId ? (
                     <Button onClick={handleExternalApply} className="bg-[#006A4E] hover:bg-[#005040] text-white border-0 gap-2">

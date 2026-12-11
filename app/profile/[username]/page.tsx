@@ -2,11 +2,12 @@ import { Metadata } from 'next';
 import { supabase } from '@/lib/supabase';
 import PublicProfileClient from './PublicProfileClient';
 
-export async function generateMetadata({ params }: { params: { username: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
+  const { username } = await params;
   const { data: profile } = await supabase
     .from('profiles')
     .select('full_name, headline, profile_photo_url, username')
-    .eq('username', params.username)
+    .eq('username', username)
     .single();
 
   if (!profile) {
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: { params: { username: string 
   };
 }
 
-export default function PublicProfilePage({ params }: { params: { username: string } }) {
-  return <PublicProfileClient username={params.username} />;
+export default async function PublicProfilePage({ params }: { params: Promise<{ username: string }> }) {
+  const { username } = await params;
+  return <PublicProfileClient username={username} />;
 }

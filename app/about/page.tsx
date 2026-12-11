@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import AboutClient from './AboutClient';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'About recruitment.bd – Our Mission & Team',
   description: 'recruitment.bd is Bangladesh\'s most trusted job portal connecting job seekers with government, bank, NGO, and private sector opportunities across all 64 districts. বাংলাদেশের সবচেয়ে বিশ্বস্ত চাকরি পোর্টাল।',
   keywords: 'about recruitment.bd, job portal Bangladesh, career portal, recruitment platform, BD jobs, job site',
@@ -17,7 +18,7 @@ export default function AboutPage() {
     '@type': 'Organization',
     name: 'recruitment.bd',
     url: 'https://recruitment.bd',
-    logo: 'https://recruitment.bd/logo.png',
+    logo: 'https://recruitment.bd/icon-512.png',
     description: 'Bangladesh job portal for government, bank, NGO, and private sector jobs',
     contactPoint: {
       '@type': 'ContactPoint',

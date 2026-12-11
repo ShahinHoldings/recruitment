@@ -2,7 +2,8 @@ import { Metadata } from 'next';
 import ContactClient from './ContactClient';
 
 export const metadata: Metadata = {
-  title: 'Contact Us – recruitment.bd',
+  alternates: { canonical: '/contact' },
+  title: 'Contact Us',
   description: 'Get in touch with recruitment.bd for any questions, feedback, or support. Email us at care@recruitment.bd or call +880 1400-001007. যোগাযোগ করুন।',
   keywords: 'contact recruitment.bd, job portal support, BD jobs contact, Bangladesh job help, career portal support',
   openGraph: {

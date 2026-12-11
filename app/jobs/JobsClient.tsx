@@ -60,19 +60,26 @@ export default function JobsClient({ initialJobs }: Props) {
     if (filters.location) {
       result = result.filter(j => j.location.toLowerCase().includes(filters.location.toLowerCase()));
     }
+    if (filters.salaryMin > 0) result = result.filter(j => j.show_salary !== false && j.salary_max >= filters.salaryMin);
+    if (filters.salaryMax < 200000) result = result.filter(j => j.show_salary !== false && j.salary_min <= filters.salaryMax);
+    if (filters.dateRange) {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - Number(filters.dateRange));
+      result = result.filter(j => new Date(j.posted_date) >= cutoff);
+    }
     if (filters.education) {
       const edu = filters.education.toLowerCase();
       result = result.filter(j => j.requirements?.education?.toLowerCase().includes(edu));
     }
     if (filters.applyMethod) {
-      result = result.filter(j => (j as any).apply_method === filters.applyMethod);
+      result = result.filter(j => j.apply_method === filters.applyMethod);
     }
     if (filters.experience) {
       const exp = filters.experience.toLowerCase();
       result = result.filter(j => j.requirements?.experience?.toLowerCase().includes(exp));
     }
     if (filters.jobType) {
-      result = result.filter(j => (j as any).job_type === filters.jobType);
+      result = result.filter(j => j.job_type === filters.jobType);
     }
     if (sortBy === 'newest') {
       result.sort((a, b) => new Date(b.posted_date).getTime() - new Date(a.posted_date).getTime());

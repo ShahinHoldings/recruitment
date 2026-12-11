@@ -86,7 +86,7 @@ export default function FilterPanel({ filters, onFilterChange }: FilterPanelProp
     onFilterChange({ categories: [], orgTypes: [], location: '', salaryMin: 0, salaryMax: 200000, dateRange: '', experience: '', jobType: '', education: '', applyMethod: '' });
   };
 
-  const hasFilters = filters.categories.length > 0 || filters.orgTypes.length > 0 || filters.location !== '' || filters.experience !== '' || filters.jobType !== '' || filters.salaryMin > 0 || filters.salaryMax < 200000 || filters.education !== '' || filters.applyMethod !== '';
+  const hasFilters = filters.categories.length > 0 || filters.orgTypes.length > 0 || filters.location !== '' || filters.dateRange !== '' || filters.experience !== '' || filters.jobType !== '' || filters.salaryMin > 0 || filters.salaryMax < 200000 || filters.education !== '' || filters.applyMethod !== '';
 
   return (
     <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-5">

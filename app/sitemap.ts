@@ -1,52 +1,33 @@
-import { MetadataRoute } from 'next';
-import { fetchAllSlugs } from '@/lib/db';
+import type { MetadataRoute } from 'next';
 import { categories } from '@/lib/mockData';
 import { supabase } from '@/lib/supabase';
+import { siteUrl } from '@/lib/seo';
+import { todayInBangladesh } from '@/lib/jobDeadline';
 
-const siteUrl = 'https://recruitment.bd';
-
-async function fetchBlogSlugs(): Promise<{ slug: string; published_at: string }[]> {
-  const { data } = await supabase
-    .from('blog_posts')
-    .select('slug,published_at')
-    .eq('status', 'published')
-    .order('published_at', { ascending: false });
-  return data || [];
-}
+export const revalidate = 900;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [slugs, blogPosts] = await Promise.all([fetchAllSlugs(), fetchBlogSlugs()]);
+  const [jobs, posts, companies] = await Promise.all([
+    supabase.from('jobs').select('slug,updated_at').eq('status', 'published').gte('deadline', todayInBangladesh()),
+    supabase.from('blog_posts').select('slug,updated_at,published_at,canonical_url').eq('status', 'published'),
+    supabase.from('companies').select('slug').eq('active', true),
+  ]);
 
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: siteUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
-    { url: `${siteUrl}/jobs`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.95 },
-    { url: `${siteUrl}/jobs-news`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
-    { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${siteUrl}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${siteUrl}/terms`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${siteUrl}/privacy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+  const paths = ['', '/jobs', '/jobs-news', '/employers', '/about', '/contact', '/terms', '/privacy', '/disclaimer'];
+
+  return [
+    ...paths.map(path => ({ url: `${siteUrl}${path}` })),
+    ...categories.map(category => ({ url: `${siteUrl}/category/${category.slug}` })),
+    ...(companies.data ?? []).filter(company => company.slug).map(company => ({ url: siteUrl + '/company/' + company.slug })),
+    ...(jobs.data ?? []).map(job => ({
+      url: `${siteUrl}/jobs/${job.slug}`,
+      lastModified: job.updated_at || undefined,
+    })),
+    ...(posts.data ?? []).flatMap(post => {
+      const url = `${siteUrl}/jobs-news/${post.slug}`;
+      const canonical = post.canonical_url?.trim();
+      if (canonical && canonical !== url && canonical !== `/jobs-news/${post.slug}`) return [];
+      return [{ url, lastModified: post.updated_at || post.published_at || undefined }];
+    }),
   ];
-
-  const categoryPages: MetadataRoute.Sitemap = categories.map(c => ({
-    url: `${siteUrl}/category/${c.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'daily',
-    priority: 0.85,
-  }));
-
-  const jobPages: MetadataRoute.Sitemap = slugs.map(slug => ({
-    url: `${siteUrl}/jobs/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly',
-    priority: 0.75,
-  }));
-
-  const blogPages: MetadataRoute.Sitemap = blogPosts.map(post => ({
-    url: `${siteUrl}/jobs-news/${post.slug}`,
-    lastModified: post.published_at ? new Date(post.published_at) : new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
-
-  return [...staticPages, ...categoryPages, ...jobPages, ...blogPages];
 }

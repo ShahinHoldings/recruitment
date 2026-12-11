@@ -15,7 +15,6 @@ const nextConfig = {
     ],
   },
   poweredByHeader: false,
-  swcMinify: false,
   compress: true,
   reactStrictMode: true,
   experimental: {
@@ -28,7 +27,6 @@ const nextConfig = {
     return [
       // WP /?p=123 and /?page_id=123
       { source: '/', has: [{ type: 'query', key: 'p' }], destination: '/jobs', permanent: true },
-      { source: '/', has: [{ type: 'query', key: 'page_id' }], destination: '/', permanent: true },
 
       // WP feed URLs
       { source: '/feed', destination: '/jobs-news', permanent: true },
@@ -103,6 +101,10 @@ const nextConfig = {
       {
         source: '/:all*(svg|jpg|png|ico|woff|woff2)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/:section(admin|employer|dashboard|cv|profile|blue-collar|notifications|subscribe|unsubscribe|login|register|forgot-password|reset-password|post-job|search)/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },
       {
         source: '/:path*',

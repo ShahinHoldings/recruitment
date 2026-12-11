@@ -41,8 +41,14 @@ function isTrustedOrigin(origin: string, host: string): boolean {
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  if (pathname === '/' && req.nextUrl.searchParams.has('page_id')) {
+    const destination = req.nextUrl.clone();
+    destination.searchParams.delete('page_id');
+    return NextResponse.redirect(destination, 308);
+  }
+
   // Rate limiting on auth and application endpoints
-  if (pathname.startsWith('/api/') || pathname === '/login' || pathname === '/register' || pathname === '/forgot-password') {
+  if (req.method === 'POST' && pathname.startsWith('/api/')) {
     const ip = getClientIp(req);
     if (isRateLimited(ip)) {
       return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
