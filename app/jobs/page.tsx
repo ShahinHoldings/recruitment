@@ -1,20 +1,21 @@
-import { fetchAllJobs, getJobStats } from '@/lib/db';
+import { fetchAllJobs } from '@/lib/db';
+import { siteImage } from '@/lib/seo';
 import JobsClient from './JobsClient';
 import { Metadata } from 'next';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const stats = await getJobStats();
-  return {
-    title: 'All Job Circulars in Bangladesh – Latest Vacancies',
-    description: `Browse ${stats.total_jobs}+ latest job circulars in Bangladesh. Government, Bank, NGO, Private sector jobs updated daily. সরকারি, ব্যাংক, এনজিও, বেসরকারি চাকরির বিজ্ঞপ্তি।`,
-    keywords: 'all jobs Bangladesh, job circulars, vacancies, recruitment, govt jobs, bank jobs, NGO jobs, private jobs, BD jobs',
-    openGraph: {
-      title: `${stats.total_jobs}+ Job Circulars in Bangladesh`,
-      description: 'Find government, bank, NGO, and private sector jobs across all 64 districts.',
-    },
-    alternates: { canonical: '/jobs' },
-  };
-}
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'All Job Circulars in Bangladesh – Latest Vacancies',
+  description: 'Browse current government, bank, NGO, and private sector job circulars in Bangladesh. সরকারি, ব্যাংক, এনজিও ও বেসরকারি চাকরির বিজ্ঞপ্তি।',
+  alternates: { canonical: '/jobs' },
+  openGraph: {
+    title: 'Job Circulars in Bangladesh',
+    description: 'Find government, bank, NGO, and private sector jobs across all 64 districts.',
+    url: '/jobs',
+    images: [siteImage],
+  },
+};
 
 export default async function JobsPage() {
   const allJobs = await fetchAllJobs();

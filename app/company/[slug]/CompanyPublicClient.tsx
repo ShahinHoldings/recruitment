@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { todayInBangladesh } from '@/lib/jobDeadline';
 import { supabase } from '@/lib/supabase';
 import { Heart, MapPin, Globe, Share2, CheckCircle, Clock, Linkedin, Facebook } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 
-interface Company {
+export interface Company {
   id: string;
   name: string;
   slug: string;
@@ -38,63 +38,42 @@ interface Job {
   status: string;
 }
 
-export default function CompanyPublicPage() {
-  const params = useParams();
-  const slug = params.slug as string;
-  const [company, setCompany] = useState<Company | null>(null);
+export default function CompanyPublicPage({ company }: { company: Company }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [followerCount, setFollowerCount] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    loadData();
-  }, [slug]);
-
-  const loadData = async () => {
-    try {
-      setLoading(true);
+    let active = true;
+    async function loadData() {
       const { data: { user } } = await supabase.auth.getUser();
-      setUserId(user?.id || null);
-
-      const { data: companyData, error: companyError } = await supabase
-        .from('companies')
-        .select('*')
-        .eq('slug', slug)
-        .maybeSingle();
-
-      if (companyError || !companyData) { setNotFound(true); return; }
-      setCompany(companyData as Company);
-
-      const [{ data: jobsData }, { count: fCount }, { data: followData }] = await Promise.all([
+      const [{ data: jobsData }, { count }, { data: followData }] = await Promise.all([
         supabase.from('jobs')
           .select('id, slug, title_en, location, deadline, status')
-          .eq('employer_company_id', companyData.id)
+          .eq('employer_company_id', company.id)
           .eq('status', 'published')
+          .gte('deadline', todayInBangladesh())
           .order('posted_date', { ascending: false }),
         supabase.from('company_followers')
           .select('id', { count: 'exact', head: true })
-          .eq('company_id', companyData.id),
+          .eq('company_id', company.id),
         user
-          ? supabase.from('company_followers').select('id').eq('company_id', companyData.id).eq('user_id', user.id).maybeSingle()
+          ? supabase.from('company_followers').select('id').eq('company_id', company.id).eq('user_id', user.id).maybeSingle()
           : Promise.resolve({ data: null }),
       ]);
-
-      setJobs((jobsData || []) as Job[]);
-      setFollowerCount(fCount || 0);
+      if (!active) return;
+      setUserId(user?.id || null);
+      setJobs(jobsData || []);
+      setFollowerCount(count || 0);
       setIsFollowing(!!followData);
-    } catch (err) {
-      console.error('Error loading company:', err);
-      setNotFound(true);
-    } finally {
-      setLoading(false);
     }
-  };
+    void loadData();
+    return () => { active = false; };
+  }, [company.id]);
 
   const handleFollowToggle = async () => {
-    if (!userId || !company) return;
+    if (!userId) return;
     if (isFollowing) {
       const { error } = await supabase.from('company_followers').delete().eq('company_id', company.id).eq('user_id', userId);
       if (!error) { setIsFollowing(false); setFollowerCount(p => Math.max(p - 1, 0)); }
@@ -103,34 +82,6 @@ export default function CompanyPublicPage() {
       if (!error) { setIsFollowing(true); setFollowerCount(p => p + 1); }
     }
   };
-
-  if (loading) {
-    return (
-      <>
-        <Navbar />
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="w-8 h-8 border-2 border-[#F42A41] border-t-transparent rounded-full animate-spin" />
-        </div>
-        <Footer />
-      </>
-    );
-  }
-
-  if (notFound || !company) {
-    return (
-      <>
-        <Navbar />
-        <div className="min-h-screen bg-[#F8F9FA] dark:bg-gray-950 flex items-center justify-center px-4">
-          <div className="text-center">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">Company Not Found</h1>
-            <p className="text-gray-500 mb-6">This company profile does not exist or has been removed.</p>
-            <Link href="/"><Button className="bg-[#006A4E] hover:bg-[#005040] text-white border-0">Back to Home</Button></Link>
-          </div>
-        </div>
-        <Footer />
-      </>
-    );
-  }
 
   const initials = company.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const location = [company.location_district, company.location_division].filter(Boolean).join(', ');

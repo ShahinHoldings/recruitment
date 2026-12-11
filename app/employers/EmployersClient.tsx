@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { todayInBangladesh } from '@/lib/jobDeadline';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/lib/LanguageContext';
 import Navbar from '@/components/Navbar';
@@ -9,10 +10,10 @@ import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import {
   Building2, MapPin, Globe, CheckCircle, Users, Calendar,
-  ArrowRight, Briefcase, Search, Loader2, ChevronRight, Sparkles,
+  ArrowRight, Briefcase, Search, ChevronRight, Sparkles,
 } from 'lucide-react';
 
-interface Company {
+export interface Company {
   id: string;
   name: string;
   name_bn: string | null;
@@ -35,10 +36,6 @@ interface Company {
   profile_views: number;
 }
 
-interface CompanyWithJobs extends Company {
-  open_job_count: number;
-}
-
 const orgTypeBadge: Record<string, { en: string; bn: string; class: string }> = {
   govt: { en: 'Government', bn: 'সরকারি', class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
   bank: { en: 'Banking', bn: 'ব্যাংক', class: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400' },
@@ -46,60 +43,32 @@ const orgTypeBadge: Record<string, { en: string; bn: string; class: string }> = 
   private: { en: 'Private', bn: 'বেসরকারি', class: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' },
 };
 
-export default function EmployersClient() {
+export default function EmployersClient({ initialCompanies }: { initialCompanies: Company[] }) {
   const { lang, t } = useLanguage();
-  const [companies, setCompanies] = useState<CompanyWithJobs[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [jobCounts, setJobCounts] = useState<Record<string, number>>({});
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<string>('all');
+  const [filterType, setFilterType] = useState('all');
 
   useEffect(() => {
-    loadCompanies();
-  }, []);
+    let active = true;
+    Promise.all(initialCompanies.map(async company => {
+      const { count } = await supabase
+        .from('jobs')
+        .select('id', { count: 'exact', head: true })
+        .eq('employer_company_id', company.id)
+        .eq('status', 'published')
+        .gte('deadline', todayInBangladesh());
+      return [company.id, count ?? 0] as const;
+    })).then(counts => {
+      if (active) setJobCounts(Object.fromEntries(counts));
+    });
+    return () => { active = false; };
+  }, [initialCompanies]);
 
-  const loadCompanies = async () => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('companies')
-        .select('*')
-        .eq('active', true)
-        .order('is_verified', { ascending: false })
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error loading companies:', error);
-        return;
-      }
-
-      const companyList = (data || []) as Company[];
-
-      // Fetch open job counts per company in parallel
-      const jobCounts = await Promise.all(
-        companyList.map(async (c) => {
-          const { count } = await supabase
-            .from('jobs')
-            .select('id', { count: 'exact', head: true })
-            .eq('employer_company_id', c.id)
-            .eq('status', 'published');
-          return { companyId: c.id, count: count || 0 };
-        })
-      );
-
-      const countMap = new Map(jobCounts.map((j) => [j.companyId, j.count]));
-
-      setCompanies(
-        companyList.map((c) => ({
-          ...c,
-          open_job_count: countMap.get(c.id) || 0,
-        }))
-      );
-    } catch (err) {
-      console.error('Failed to load companies:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const companies = initialCompanies.map(company => ({
+    ...company,
+    open_job_count: jobCounts[company.id] ?? 0,
+  }));
 
   const filteredCompanies = companies.filter((c) => {
     const matchesSearch =
@@ -208,12 +177,7 @@ export default function EmployersClient() {
           </div>
         </div>
 
-        {/* Loading state */}
-        {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-[#006A4E] animate-spin" />
-          </div>
-        ) : filteredCompanies.length === 0 ? (
+        {filteredCompanies.length === 0 ? (
           <div className="text-center py-20">
             <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-4" />
             <p className={`text-gray-500 ${lang === 'bn' ? 'font-bengali' : ''}`}>
@@ -325,7 +289,7 @@ export default function EmployersClient() {
         )}
 
         {/* Info callout */}
-        {!loading && companies.length > 0 && (
+        {companies.length > 0 && (
           <div className="mt-12 bg-gradient-to-r from-[#006A4E]/5 to-[#F42A41]/5 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 text-center">
             <Building2 className="w-8 h-8 text-[#006A4E] mx-auto mb-3" />
             <h3 className={`font-bold text-gray-900 dark:text-white mb-1 ${lang === 'bn' ? 'font-bengali' : ''}`}>

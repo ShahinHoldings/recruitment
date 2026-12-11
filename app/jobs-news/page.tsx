@@ -10,7 +10,8 @@ import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Jobs News – Latest Job Circulars & Career Updates | recruitment.bd',
+  alternates: { canonical: '/jobs-news' },
+  title: 'Jobs News – Latest Job Circulars & Career Updates',
   description: 'Latest job circulars, exam notices, admit cards, and career news from Bangladesh. সর্বশেষ চাকরির সংবাদ ও নিয়োগ বিজ্ঞপ্তি।',
 };
 
@@ -148,7 +149,7 @@ export default async function JobsNewsPage() {
               <Newspaper className="w-10 h-10 text-gray-300" />
             </div>
             <h2 className="text-xl font-bold text-gray-600 dark:text-gray-400 mb-2">No articles yet</h2>
-            <p className="text-gray-400 mb-6">We're working on great content. Check back soon!</p>
+            <p className="text-gray-400 mb-6">We&apos;re working on great content. Check back soon!</p>
             <Link href="/jobs" className="inline-flex items-center gap-2 bg-[#006A4E] text-white font-semibold px-6 py-3 rounded-xl hover:bg-[#005040] transition-colors">
               Browse Jobs <ArrowRight className="w-4 h-4" />
             </Link>

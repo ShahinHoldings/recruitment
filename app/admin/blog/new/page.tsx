@@ -553,7 +553,7 @@ export default function NewBlogPostPage() {
                   <ul className="space-y-2 text-xs text-blue-800 dark:text-blue-300">
                     <li className="flex items-start gap-2">
                       <span className="mt-0.5 text-blue-400">→</span>
-                      <span><strong>Title:</strong> Include the job title, organization name, and year (e.g. "BPSC Assistant Director Circular 2026")</span>
+                      <span><strong>Title:</strong> Include the job title, organization name, and year (e.g. &quot;BPSC Assistant Director Circular 2026&quot;)</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-0.5 text-blue-400">→</span>
@@ -561,11 +561,11 @@ export default function NewBlogPostPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-0.5 text-blue-400">→</span>
-                      <span><strong>Content:</strong> Use H2/H3 headings for sections like "Eligibility", "How to Apply", "Important Dates". This helps AI summarize your page.</span>
+                      <span><strong>Content:</strong> Use H2/H3 headings for sections like &quot;Eligibility&quot;, &quot;How to Apply&quot;, &quot;Important Dates&quot;. This helps AI summarize your page.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-0.5 text-blue-400">→</span>
-                      <span><strong>Keywords:</strong> Include Bengali transliterations (e.g. "chakri biggapon") for broader reach.</span>
+                      <span><strong>Keywords:</strong> Include Bengali transliterations (e.g. &quot;chakri biggapon&quot;) for broader reach.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-0.5 text-blue-400">→</span>

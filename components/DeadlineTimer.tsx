@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { jobDeadlineEnd } from '@/lib/jobDeadline';
 import { useLanguage } from '@/lib/LanguageContext';
 
 interface DeadlineTimerProps {
@@ -13,9 +14,7 @@ export default function DeadlineTimer({ deadline }: DeadlineTimerProps) {
 
   useEffect(() => {
     const calc = () => {
-      const now = new Date();
-      const end = new Date(deadline + 'T23:59:59');
-      const diff = end.getTime() - now.getTime();
+      const diff = jobDeadlineEnd(deadline) - Date.now();
       if (diff <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, expired: true });
         return;

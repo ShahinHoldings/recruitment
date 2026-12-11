@@ -1,5 +1,6 @@
 import { supabase, DbJob } from './supabase';
 import { Job } from './mockData';
+import { todayInBangladesh } from './jobDeadline';
 
 function dbJobToJob(db: DbJob): Job {
   return {
@@ -28,6 +29,8 @@ function dbJobToJob(db: DbJob): Job {
     is_featured: db.is_featured,
     logo_color: db.logo_color,
     logo_initials: db.logo_initials,
+    job_type: db.job_type?.toLowerCase().replace(/^contractual$/, 'contract'),
+    show_salary: db.show_salary ?? true,
     apply_method: db.apply_method ?? 'internal',
     apply_url: db.apply_url ?? undefined,
     apply_email: db.apply_email ?? undefined,
@@ -40,6 +43,7 @@ export async function fetchAllJobs(): Promise<Job[]> {
     .from('jobs')
     .select('*')
     .eq('status', 'published')
+    .gte('deadline', todayInBangladesh())
     .order('is_pinned', { ascending: false })
     .order('posted_date', { ascending: false });
   if (error || !data) return [];
@@ -51,6 +55,7 @@ export async function fetchFeaturedJobs(limit = 6): Promise<Job[]> {
     .from('jobs')
     .select('*')
     .eq('status', 'published')
+    .gte('deadline', todayInBangladesh())
     .eq('is_featured', true)
     .order('posted_date', { ascending: false })
     .limit(limit);
@@ -63,6 +68,7 @@ export async function fetchLatestJobs(limit = 12): Promise<Job[]> {
     .from('jobs')
     .select('*')
     .eq('status', 'published')
+    .gte('deadline', todayInBangladesh())
     .order('posted_date', { ascending: false })
     .limit(limit);
   if (error || !data) return [];
@@ -77,7 +83,6 @@ export async function fetchJobBySlug(slug: string): Promise<Job | null> {
     .eq('status', 'published')
     .single();
   if (error || !data) return null;
-  supabase.from('jobs').update({ view_count: (data.view_count || 0) + 1 }).eq('slug', slug);
   return dbJobToJob(data);
 }
 
@@ -87,6 +92,7 @@ export async function fetchJobsByCategory(category: string): Promise<Job[]> {
     .select('*')
     .eq('category', category)
     .eq('status', 'published')
+    .gte('deadline', todayInBangladesh())
     .order('is_pinned', { ascending: false })
     .order('posted_date', { ascending: false });
   if (error || !data) return [];
@@ -99,6 +105,7 @@ export async function fetchRelatedJobs(category: string, excludeId: string, limi
     .select('*')
     .eq('category', category)
     .eq('status', 'published')
+    .gte('deadline', todayInBangladesh())
     .neq('id', excludeId)
     .order('posted_date', { ascending: false })
     .limit(limit);
@@ -115,17 +122,21 @@ export async function fetchAllSlugs(): Promise<string[]> {
   return data.map(d => d.slug);
 }
 
-export async function searchJobs(query: string): Promise<Job[]> {
+export async function searchJobs(query: string, signal?: AbortSignal): Promise<Job[]> {
   if (!query.trim()) return [];
-  const q = query.toLowerCase();
-  const { data, error } = await supabase
+  const pattern = query.trim().replace(/[\\%_]/g, '\\$&');
+  const q = pattern.replace(/[\\"]/g, '\\$&');
+  const request = supabase
     .from('jobs')
     .select('*')
     .eq('status', 'published')
+    .gte('deadline', todayInBangladesh())
     .or(
-      `title_en.ilike.%${q}%,title_bn.ilike.%${q}%,org_name.ilike.%${q}%,org_name_bn.ilike.%${q}%,description.ilike.%${q}%`
+      `title_en.ilike."%${q}%",title_bn.ilike."%${q}%",org_name.ilike."%${q}%",org_name_bn.ilike."%${q}%",description.ilike."%${q}%"`
     )
     .order('posted_date', { ascending: false });
+  if (signal) request.abortSignal(signal);
+  const { data, error } = await request;
   if (error || !data) return [];
   return data.map(dbJobToJob);
 }
@@ -134,26 +145,14 @@ export async function fetchCategoryCounts(): Promise<Record<string, number>> {
   const { data, error } = await supabase
     .from('jobs')
     .select('category')
-    .eq('status', 'published');
+    .eq('status', 'published')
+    .gte('deadline', todayInBangladesh());
   if (error || !data) return {};
   const counts: Record<string, number> = {};
   for (const row of data) {
     counts[row.category] = (counts[row.category] || 0) + 1;
   }
   return counts;
-}
-
-export async function getJobStats() {
-  const { count } = await supabase
-    .from('jobs')
-    .select('*', { count: 'exact', head: true })
-    .eq('status', 'published');
-  return {
-    total_jobs: count || 0,
-    users: 500000,
-    companies: 1200,
-    districts: 64,
-  };
 }
 
 export interface BlogPost {

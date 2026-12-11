@@ -9,7 +9,7 @@ import JobCard from '@/components/JobCard';
 import FilterPanel from '@/components/FilterPanel';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Job } from '@/lib/mockData';
-import { supabase } from '@/lib/supabase';
+import { searchJobs } from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Search, SlidersHorizontal, X, Loader2 } from 'lucide-react';
 
@@ -24,36 +24,6 @@ interface FilterState {
   jobType: string;
   education: string;
   applyMethod: string;
-}
-
-function dbJobToJob(db: any): Job {
-  return {
-    id: db.id,
-    slug: db.slug,
-    title_en: db.title_en,
-    title_bn: db.title_bn,
-    org_name: db.org_name,
-    org_name_bn: db.org_name_bn,
-    org_type: db.org_type,
-    category: db.category,
-    location: db.location,
-    vacancies: db.vacancies,
-    salary_min: db.salary_min,
-    salary_max: db.salary_max,
-    deadline: db.deadline,
-    posted_date: db.posted_date,
-    description: db.description,
-    requirements: {
-      education: db.education_req,
-      experience: db.experience_req,
-      age_limit: db.age_limit,
-      gender: db.gender,
-    },
-    how_to_apply: db.how_to_apply,
-    is_featured: db.is_featured,
-    logo_color: db.logo_color,
-    logo_initials: db.logo_initials,
-  };
 }
 
 function SearchResults() {
@@ -77,18 +47,19 @@ function SearchResults() {
   });
 
   useEffect(() => {
-    if (!query.trim()) { setResults([]); return; }
+    if (!query.trim()) {
+      setResults([]);
+      setLoading(false);
+      return;
+    }
+    const request = new AbortController();
     setLoading(true);
-    const q = query.toLowerCase();
-    supabase
-      .from('jobs')
-      .select('*')
-      .or(`title_en.ilike.%${q}%,title_bn.ilike.%${q}%,org_name.ilike.%${q}%,org_name_bn.ilike.%${q}%,description.ilike.%${q}%`)
-      .order('posted_date', { ascending: false })
-      .then(({ data }) => {
-        setResults(data ? data.map(dbJobToJob) : []);
-        setLoading(false);
-      });
+    searchJobs(query, request.signal).then(jobs => {
+      if (request.signal.aborted) return;
+      setResults(jobs);
+      setLoading(false);
+    });
+    return () => request.abort();
   }, [query]);
 
   const filteredResults = useMemo(() => {
@@ -96,8 +67,8 @@ function SearchResults() {
     if (filters.categories.length > 0) r = r.filter(j => filters.categories.includes(j.category));
     if (filters.orgTypes.length > 0) r = r.filter(j => filters.orgTypes.some(ot => ot.toLowerCase() === (j.org_type || '').toLowerCase()));
     if (filters.location) r = r.filter(j => j.location.toLowerCase().includes(filters.location.toLowerCase()));
-    if (filters.salaryMin > 0) r = r.filter(j => j.salary_max >= filters.salaryMin);
-    if (filters.salaryMax < 200000) r = r.filter(j => j.salary_min <= filters.salaryMax);
+    if (filters.salaryMin > 0) r = r.filter(j => j.show_salary !== false && j.salary_max >= filters.salaryMin);
+    if (filters.salaryMax < 200000) r = r.filter(j => j.show_salary !== false && j.salary_min <= filters.salaryMax);
     if (filters.dateRange) {
       const days = parseInt(filters.dateRange);
       const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - days);
@@ -108,14 +79,14 @@ function SearchResults() {
       r = r.filter(j => j.requirements?.education?.toLowerCase().includes(edu));
     }
     if (filters.applyMethod) {
-      r = r.filter(j => (j as any).apply_method === filters.applyMethod);
+      r = r.filter(j => j.apply_method === filters.applyMethod);
     }
     if (filters.experience) {
       const exp = filters.experience.toLowerCase();
       r = r.filter(j => j.requirements?.experience?.toLowerCase().includes(exp));
     }
     if (filters.jobType) {
-      r = r.filter(j => (j as any).job_type === filters.jobType);
+      r = r.filter(j => j.job_type === filters.jobType);
     }
     return r;
   }, [results, filters]);

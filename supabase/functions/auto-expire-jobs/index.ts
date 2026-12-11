@@ -25,13 +25,13 @@ Deno.serve(async (req: Request) => {
   const { createClient } = await import("jsr:@supabase/supabase-js@2");
   const supabase = createClient(supabaseUrl, supabaseKey);
 
-  const now = new Date().toISOString();
+  const todayInBangladesh = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
   const { data, error } = await supabase
     .from("jobs")
     .update({ status: "expired" })
     .eq("status", "published")
-    .lt("deadline", now)
+    .lt("deadline", todayInBangladesh)
     .select("id, title_en");
 
   if (error) {

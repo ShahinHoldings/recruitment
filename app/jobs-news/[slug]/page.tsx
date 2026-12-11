@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -7,14 +8,16 @@ import {
   Calendar, Share2, ArrowLeft, Bookmark, FileText, Globe, ExternalLink, Download,
 } from 'lucide-react';
 import type { Metadata } from 'next';
+import ArticleView from './ArticleView';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { serializeJsonLd, siteImage } from '@/lib/seo';
 import { sanitizeHtml } from '@/lib/sanitize';
 
 export const revalidate = 60;
 export const dynamicParams = true;
 
-async function getPost(slug: string) {
+const getPost = cache(async (slug: string) => {
   const { data } = await supabase
     .from('blog_posts')
     .select('*')
@@ -22,7 +25,7 @@ async function getPost(slug: string) {
     .eq('status', 'published')
     .single();
   return data;
-}
+});
 
 async function getRelated(category: string, currentId: string) {
   const { data } = await supabase
@@ -46,19 +49,23 @@ async function getRecentPosts(currentId: string) {
   return data || [];
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await getPost(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPost(slug);
   if (!post) return { title: 'Post Not Found' };
   return {
-    title: (post.meta_title || post.title) + ' | recruitment.bd',
+    title: post.meta_title || post.title,
     description: post.meta_description || post.excerpt,
     keywords: post.meta_keywords || undefined,
-    alternates: post.canonical_url ? { canonical: post.canonical_url } : undefined,
+    alternates: { canonical: post.canonical_url?.trim() || `/jobs-news/${slug}` },
     openGraph: {
       title: post.meta_title || post.title,
       description: post.meta_description || post.excerpt,
-      images: post.cover_image ? [{ url: post.cover_image }] : undefined,
+      url: `/jobs-news/${slug}`,
+      images: post.cover_image ? [{ url: post.cover_image }] : [siteImage],
       type: 'article',
+      publishedTime: post.published_at || post.created_at,
+      modifiedTime: post.updated_at || undefined,
     },
   };
 }
@@ -96,17 +103,15 @@ function readingTime(content?: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  const post = await getPost(params.slug);
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPost(slug);
   if (!post) notFound();
 
   const [related, recentPosts] = await Promise.all([
     getRelated(post.category || '', post.id),
     getRecentPosts(post.id),
   ]);
-
-  // Increment view count via RPC function (fire-and-forget)
-  supabase.rpc('increment_blog_view_count', { post_id: post.id });
 
   const tags: string[] = Array.isArray(post.tags) ? post.tags : [];
   const publishedAt = post.published_at || post.created_at;
@@ -120,7 +125,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     '@type': 'NewsArticle',
     headline: post.title,
     description: post.excerpt || '',
-    image: post.cover_image ? [{ '@type': 'ImageObject', url: post.cover_image, width: 1200, height: 630 }] : [],
+    ...(post.cover_image ? { image: [post.cover_image] } : {}),
     datePublished: publishedAt,
     dateModified: post.updated_at || publishedAt,
     author: {
@@ -132,7 +137,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
       '@type': 'Organization',
       name: 'recruitment.bd',
       url: 'https://recruitment.bd',
-      logo: { '@type': 'ImageObject', url: 'https://recruitment.bd/logo.png', width: 600, height: 60 },
+      logo: { '@type': 'ImageObject', url: 'https://recruitment.bd/icon-512.png', width: 512, height: 512 },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
     url: postUrl,
@@ -155,8 +160,9 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-gray-950">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
+      <ArticleView postId={post.id} />
       <Navbar />
 
       {/* Breadcrumb */}

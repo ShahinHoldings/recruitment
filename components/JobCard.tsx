@@ -91,7 +91,7 @@ const JobCard = memo(function JobCard({ job, variant = 'default' }: JobCardProps
                 {job.vacancies} {t('vacancies', 'পদ')}
               </span>
               <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium">
-                {formatTaka(job.salary_min)}–{formatTaka(job.salary_max)}
+                {job.show_salary === false ? t('Salary undisclosed', 'বেতন অপ্রকাশিত') : `${formatTaka(job.salary_min)}–${formatTaka(job.salary_max)}`}
               </span>
             </div>
 
